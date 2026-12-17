@@ -1,0 +1,47 @@
+# Veille quotidienne : vérifie ESPN, le Worker, chaque flux RSS et l'app en ligne, tels que l'app les utilise.
+# En cas d'échec, ouvre (ou complète) un ticket « veille », ce qui envoie un courriel ;
+# quand tout répond de nouveau, le ticket se ferme tout seul.
+# GitHub suspend les tâches planifiées d'un dépôt resté 60 jours sans activité : il suffit alors
+# de la relancer depuis l'onglet Actions.
+name: Veille
+
+on:
+  schedule:
+    - cron: '17 10 * * *' # 6 h 17 en Guadeloupe
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  veille:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Veille des services
+        id: veille
+        continue-on-error: true
+        working-directory: tests
+        run: node canary.mjs
+      - name: Ticket
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          N=$(gh issue list --label veille --state open --json number --jq '.[0].number // empty')
+          if [ "${{ steps.veille.outcome }}" = "failure" ]; then
+            gh label create veille --color B60205 --description "Veille quotidienne des services" 2>/dev/null || true
+            printf '\n[Détail de la veille](%s)\n' "$RUN" >> tests/veille.md
+            if [ -n "$N" ]; then gh issue comment "$N" --body-file tests/veille.md
+            else gh issue create --title "Veille : un service utilisé par FanSight a changé" --label veille --body-file tests/veille.md; fi
+          elif [ -n "$N" ]; then
+            gh issue close "$N" --comment "Tout répond de nouveau normalement ([veille]($RUN))."
+          fi
+      - name: Résultat
+        if: steps.veille.outcome == 'failure'
+        run: exit 1

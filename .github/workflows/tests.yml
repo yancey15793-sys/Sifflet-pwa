@@ -1,0 +1,51 @@
+# Tests automatiques de FanSight, sur chaque envoi sur main et chaque demande de fusion.
+# Le travail « tests » est la vérification exigée avant toute fusion dans main (règle du dépôt).
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: tests
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tests/package-lock.json
+      - name: Installation
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Vérifications de base (syntaxe, balises, manifeste, icônes, service worker)
+        run: node static.mjs
+      - name: Worker Cloudflare (règles du proxy)
+        run: node worker.test.mjs
+      - name: App dans le navigateur (données figées)
+        run: npx playwright test
+      - name: Rapport en cas d'échec
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapport-tests
+          path: |
+            tests/rapport
+            tests/resultats
+          retention-days: 14

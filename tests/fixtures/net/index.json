@@ -1,0 +1,572 @@
+{
+ "https://fansight-pwa.yancey15793.workers.dev/?url=https%3A%2F%2Fdwh.lequipe.fr%2Fapi%2Fedito%2Frss%3Fpath%3D%2FBasket%2F": {
+  "f": "79b3f99ee3f4cb0d.xml",
+  "status": 200,
+  "type": "text/xml; charset=UTF-8",
+  "cors": true
+ },
+ "https://fansight-pwa.yancey15793.workers.dev/?url=https%3A%2F%2Fdwh.lequipe.fr%2Fapi%2Fedito%2Frss%3Fpath%3D%2FFootball%2F": {
+  "f": "6bf13f82d6966592.xml",
+  "status": 200,
+  "type": "text/xml; charset=UTF-8",
+  "cors": true
+ },
+ "https://fansight-pwa.yancey15793.workers.dev/?url=https%3A%2F%2Ffeeds.bbci.co.uk%2Fsport%2Ffootball%2Frss.xml": {
+  "f": "62672fa834903aca.xml",
+  "status": 200,
+  "type": "text/xml; charset=utf-8",
+  "cors": true
+ },
+ "https://fansight-pwa.yancey15793.workers.dev/?url=https%3A%2F%2Ffeeds.bbci.co.uk%2Fsport%2Ffootball%2Fteams%2Fliverpool%2Frss.xml": {
+  "f": "753f304fba44192e.xml",
+  "status": 200,
+  "type": "text/xml; charset=utf-8",
+  "cors": true
+ },
+ "https://fansight-pwa.yancey15793.workers.dev/?url=https%3A%2F%2Frmcsport.bfmtv.com%2Frss%2Ffootball%2F": {
+  "f": "e32923354b183885.xml",
+  "status": 200,
+  "type": "application/xml",
+  "cors": true
+ },
+ "https://fansight-pwa.yancey15793.workers.dev/?url=https%3A%2F%2Fsite.api.espn.com%2Fapis%2Fsite%2Fv2%2Fsports%2Fbasketball%2Fnba%2Fteams%3Flimit%3D200": {
+  "f": "071e3e293b7445fb.json",
+  "status": 200,
+  "type": "application/json",
+  "cors": true
+ },
+ "https://fansight-pwa.yancey15793.workers.dev/?url=https%3A%2F%2Fsite.api.espn.com%2Fapis%2Fsite%2Fv2%2Fsports%2Fhockey%2Fnhl%2Fteams%3Flimit%3D200": {
+  "f": "349cc137170bad08.json",
+  "status": 200,
+  "type": "application/json",
+  "cors": true
+ },
+ "https://fansight-pwa.yancey15793.workers.dev/?url=https%3A%2F%2Fsite.api.espn.com%2Fapis%2Fsite%2Fv2%2Fsports%2Fsoccer%2Feng.1%2Fteams%2F364": {
+  "f": "c3ef4a6ee4db2468.json",
+  "status": 200,
+  "type": "application/json",
+  "cors": true
+ },
+ "https://fansight-pwa.yancey15793.workers.dev/?url=https%3A%2F%2Fwww.basketusa.com%2Ffeed%2F": {
+  "f": "1f520cc1f96fc79a.xml",
+  "status": 200,
+  "type": "text/xml",
+  "cors": true
+ },
+ "https://fansight-pwa.yancey15793.workers.dev/?url=https%3A%2F%2Fwww.espn.com%2Fespn%2Frss%2Fnba%2Fnews": {
+  "f": "aaf26a383075f43f.xml",
+  "status": 200,
+  "type": "text/xml;charset=UTF-8",
+  "cors": true
+ },
+ "https://fansight-pwa.yancey15793.workers.dev/?url=https%3A%2F%2Fwww.espn.com%2Fespn%2Frss%2Fsoccer%2Fnews": {
+  "f": "8851d1cb18c06ae9.xml",
+  "status": 200,
+  "type": "text/xml;charset=UTF-8",
+  "cors": true
+ },
+ "https://fansight-pwa.yancey15793.workers.dev/?url=https%3A%2F%2Fwww.theguardian.com%2Ffootball%2Frss": {
+  "f": "95eccf9c5bdae6a1.xml",
+  "status": 200,
+  "type": "text/xml; charset=UTF-8",
+  "cors": true
+ },
+ "https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,600&display=swap": {
+  "f": "63187067281427f5.css",
+  "status": 200,
+  "type": "text/css; charset=utf-8",
+  "cors": true
+ },
+ "https://fonts.gstatic.com/s/anton/v27/1Ptgg87LROyAm3Kz-C8.woff2": {
+  "f": "f043da41c28a588a.woff2",
+  "status": 200,
+  "type": "font/woff2",
+  "cors": true
+ },
+ "https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2": {
+  "f": "6327a85b529dde2b.woff2",
+  "status": 200,
+  "type": "font/woff2",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/baseball/mlb/scoreboard?dates=20261213&limit=100": {
+  "f": "3c3e9081ea75647e.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/baseball/mlb/scoreboard?dates=20261216&limit=100": {
+  "f": "ac5b0a47b4eacb14.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/baseball/mlb/scoreboard?dates=20261217&limit=100": {
+  "f": "7b31abddd625f395.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/baseball/mlb/scoreboard?dates=20261218&limit=100": {
+  "f": "78613ce449dd2f38.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/news?limit=25": {
+  "f": "5c79d3806f65ae33.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard": {
+  "f": "41c3bf099cefc3e7.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261210&limit=100": {
+  "f": "fa24c3c1bd0d0ae4.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261211&limit=100": {
+  "f": "5db1e76a0e957411.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261212&limit=100": {
+  "f": "ace4ec4f352c6576.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261213&limit=100": {
+  "f": "dc39e8cfb0312303.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261214&limit=100": {
+  "f": "926b27789b4eeb1c.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261215&limit=100": {
+  "f": "883378eb0df2f31f.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261216&limit=100": {
+  "f": "395d2cf937bd6d75.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261217&limit=100": {
+  "f": "ef5657fe7f6720a6.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261218&limit=100": {
+  "f": "18435c843c179dfd.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261219&limit=100": {
+  "f": "1b82b0a5a286a30f.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261220&limit=100": {
+  "f": "60ffbcfaf1168fef.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261221&limit=100": {
+  "f": "ed276143450b36fa.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261222&limit=100": {
+  "f": "5504194841c22dcc.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910117": {
+  "f": "e6b79ae1fa53a1dc.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910130": {
+  "f": "dd55bca91a53f125.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams?limit=200": {
+  "f": "8f88e68a53e20267.json",
+  "status": 200,
+  "type": "application/json",
+  "cors": false
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/football/nfl/news?limit=25": {
+  "f": "6da00b8435907764.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261213&limit=100": {
+  "f": "275766cc59713f5a.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261216&limit=100": {
+  "f": "c96da8152d756e78.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261217&limit=100": {
+  "f": "f6eb20fc9838b953.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261218&limit=100": {
+  "f": "ac29e385c6aa96c6.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873119": {
+  "f": "2f36fcd385372ef8.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/news?limit=25": {
+  "f": "7b1cd6e28103d6c4.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard": {
+  "f": "a2d7cdd66043bc2e.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261210&limit=100": {
+  "f": "1727bbbdd3253844.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261211&limit=100": {
+  "f": "44c5f0ddadf64517.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261212&limit=100": {
+  "f": "5a2a43f96cd3b56a.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261213&limit=100": {
+  "f": "0f7ee27a246c7ac9.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261214&limit=100": {
+  "f": "c32fb07d328fb62d.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261215&limit=100": {
+  "f": "1b0622fddc5d7eb3.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261216&limit=100": {
+  "f": "73bb40ab6156e022.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261217&limit=100": {
+  "f": "e7126be1a17fce25.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261218&limit=100": {
+  "f": "6e10ec3dab20d1df.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261219&limit=100": {
+  "f": "82dfe42ea5aabf8c.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261220&limit=100": {
+  "f": "ffdbd412c225af64.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261221&limit=100": {
+  "f": "d7d443dc2b047188.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261222&limit=100": {
+  "f": "3b6f8aa18848b4b8.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/teams?limit=200": {
+  "f": "e7ffda563e75c164.json",
+  "status": 200,
+  "type": "application/json",
+  "cors": false
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/news?limit=25": {
+  "f": "96a81b6b01e03fc5.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261213&limit=100": {
+  "f": "8ca538ec72eb0768.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261216&limit=100": {
+  "f": "2b00bb1f54fd8714.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261217&limit=100": {
+  "f": "26556ac85bec1376.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261218&limit=100": {
+  "f": "430412d02c8edf1d.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams/364": {
+  "f": "44d8a0331ae414ef.json",
+  "status": 200,
+  "type": "application/json",
+  "cors": false
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams/364/roster": {
+  "f": "f3f826869e41164a.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams/364/schedule": {
+  "f": "dc0286eabb8dc9cf.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams/364/schedule?fixture=true": {
+  "f": "683f45c23bf66c98.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/news?limit=25": {
+  "f": "871add5ce8a097fd.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20261213&limit=100": {
+  "f": "1e1bc30232860acd.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20261216&limit=100": {
+  "f": "446e4dbd7c2118bd.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20261217&limit=100": {
+  "f": "29e4128422853915.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20261218&limit=100": {
+  "f": "5203136acfd779af.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/scoreboard?dates=20261213&limit=100": {
+  "f": "c650300c5af8a573.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/scoreboard?dates=20261216&limit=100": {
+  "f": "4bf1f7d750f2d1f5.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/scoreboard?dates=20261217&limit=100": {
+  "f": "5b6658c2d2ec8048.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/scoreboard?dates=20261218&limit=100": {
+  "f": "3a9a0cfd88ceec1a.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/scoreboard?dates=20261213&limit=100": {
+  "f": "e41028b25f29c147.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/scoreboard?dates=20261216&limit=100": {
+  "f": "a565f6451a730f56.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/scoreboard?dates=20261217&limit=100": {
+  "f": "792324be1ee4ea5e.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/scoreboard?dates=20261218&limit=100": {
+  "f": "6c5348138ea92fa6.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard?dates=20261213&limit=100": {
+  "f": "2068652bb9d980d6.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard?dates=20261216&limit=100": {
+  "f": "d45f53828e979cc3.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard?dates=20261217&limit=100": {
+  "f": "e4c0e6b36fe8f0a5.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard?dates=20261218&limit=100": {
+  "f": "0a33b9eaf9268eda.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/scoreboard?dates=20261213&limit=100": {
+  "f": "79d5755752dbb395.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/scoreboard?dates=20261216&limit=100": {
+  "f": "8299e0f6f5a23b9e.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/scoreboard?dates=20261217&limit=100": {
+  "f": "abc4c462acfa2cb4.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/scoreboard?dates=20261218&limit=100": {
+  "f": "f083ce687eba0ceb.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/v2/sports/basketball/nba/standings": {
+  "f": "b5f08e6e8778d28c.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/v2/sports/hockey/nhl/standings": {
+  "f": "7eff58ae3e69a558.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/v2/sports/soccer/eng.1/standings": {
+  "f": "894d9fe89cf04404.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/v2/sports/soccer/eng.1/standings?season=2023": {
+  "f": "83b0f702966f957a.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/v2/sports/soccer/eng.1/standings?season=2024": {
+  "f": "1cbd5182430be6dc.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/v2/sports/soccer/eng.1/standings?season=2025": {
+  "f": "82aa3edf3dd19ce9.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ }
+}

@@ -1,0 +1,39 @@
+import { test, expect, boot, homeReady } from '../support/fixtures.js';
+
+test('le splash affiche le F puis FANSIGHT', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'commit' });
+  await expect(page.locator('#splash .mono')).toHaveText('F');
+  expect((await page.locator('#splash').textContent()).replace(/\s+/g, '')).toContain('FANSIGHT');
+  await expect(page).toHaveTitle('FanSight');
+});
+
+test('l\'accueil démarre avec les vrais matchs du jour, sans badge Démo', async ({ page }) => {
+  await boot(page);
+  await homeReady(page);
+  await expect(page.locator('#v-home h1')).toHaveText('FanSight');
+  await expect(page.locator('#v-home .brand .pill')).toHaveCount(0);
+  expect(await page.locator('#v-home [data-act="match"]').count()).toBeGreaterThan(3);
+  const day = await page.evaluate(() => { const d = D.days[ymd(dayOf(0))]; return { demo: d.demo, off: d.off, ko: d.ko, n: d.games.length }; });
+  expect(day.demo).toBeFalsy();
+  expect(day.off).toBeFalsy();
+  expect(day.ko).toEqual([]);
+});
+
+test('le rail montre les suivis dans l\'ordre choisi', async ({ page }) => {
+  await boot(page, { store: { onboarded: true, fav: ['L:nba', 'C:liv', 'L:pl'] } });
+  const order = await page.locator('#v-home [data-act="filter"]').evaluateAll(b => b.map(x => x.dataset.fi));
+  expect(order.slice(0, 3)).toEqual(['L:nba', 'C:liv', 'L:pl']);
+});
+
+test('les actus arrivent par le Worker, sans démo', async ({ page }) => {
+  await boot(page);
+  await page.evaluate(() => syncNews(true));
+  await page.waitForFunction(() => !D.syncing && D.news.length > 0, null, { timeout: 20000 });
+  const r = await page.evaluate(() => ({ n: D.news.length, demo: D.newsDemo, src: Object.values(D.src).filter(x => x && x.state === 'ok').length }));
+  expect(r.demo).toBeFalsy();
+  expect(r.n).toBeGreaterThan(20);
+  expect(r.src).toBeGreaterThan(3);
+  await page.locator('#nav [data-v="news"]').click();
+  await expect(page.locator('#v-news h1')).toHaveText('Actus');
+  await expect(page.locator('#v-news .brand .pill')).toHaveCount(0);
+});

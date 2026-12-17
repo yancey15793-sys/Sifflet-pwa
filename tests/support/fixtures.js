@@ -1,0 +1,40 @@
+/* Base commune des tests : réseau et horloge figés, erreurs JS relevées, démarrage de l'app. */
+import { test as base, expect } from '@playwright/test';
+import { setupNet, missingUrls, resetMissing } from './net.js';
+
+export const STORE = 'sifflet.v1';
+// suivis de départ des tests : des clubs et des ligues des cinq sports
+export const FAVS = ['C:liv', 'C:nyk', 'L:pl', 'L:nba', 'L:nfl', 'L:nhl', 'C:rma', 'L:ll'];
+
+export const test = base.extend({
+  offline: [false, { option: true }],
+  context: async ({ context, offline }, use) => { await setupNet(context, { offline }); await use(context); },
+  errors: [async ({ page }, use, info) => {
+    const errs = []; resetMissing();
+    page.on('pageerror', e => errs.push(e.message));
+    await use(errs);
+    const miss = missingUrls();
+    if (miss.length) info.annotations.push({ type: 'réponses absentes des données figées', description: miss.slice(0, 20).join('\n') });
+    expect(errs, 'erreurs JavaScript dans l\'app').toEqual([]);
+  }, { auto: true }]
+});
+
+/* Ouvre l'app avec un stockage donné (null : premier lancement) et attend la fin du splash. */
+export async function boot(page, { store = { onboarded: true, fav: FAVS }, path = '/' } = {}) {
+  await page.addInitScript(([k, v]) => {
+    if (sessionStorage.getItem('fs-test-init')) return; // une seule fois : les rechargements gardent l'état
+    sessionStorage.setItem('fs-test-init', '1');
+    localStorage.clear();
+    if (v) localStorage.setItem(k, JSON.stringify(v));
+  }, [STORE, store]);
+  await page.goto(path);
+  await expect(page.locator('#splash')).toHaveCount(0, { timeout: 8000 });
+}
+
+/* Attend que les matchs du jour soient chargés et affichés. */
+export async function homeReady(page) {
+  await page.waitForFunction(() => { const d = D.days[ymd(dayOf(UI.day))]; return d && !D.loading[ymd(dayOf(UI.day))]; }, null, { timeout: 15000 });
+  await page.waitForTimeout(300);
+}
+
+export { expect };
