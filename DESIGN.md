@@ -136,4 +136,4 @@ Uniquement en SVG au trait (épaisseur 1,8, extrémités arrondies). Aucun emoji
 
 - **Dessin :** le F en Anton, blanc, centré sur fond noir `#000`, avec un trait citron dessous. C'est l'option B, validée le 17 décembre 2026.
 - **Proportions, pour une icône de côté T :** F haut de 0,56 T, remonté de 0,03 T ; trait citron de 0,18 T de large et de 0,028 T d'épaisseur (2 px au minimum), à 0,07 T sous le F.
-- **Formats :** dans `icons/` : 180 px pour Apple (`apple-touch-icon.png`, iOS arrondit lui-même les coins), 192 et 512 px pour le manifeste, plus deux versions « maskable » (192 et 512 px) où tout est réduit à 80 % pour tenir dans le cercle de sécurité d'Android. Elles sont dessinées avec la vraie police Anton, sans transparence.
+- **Formats :** à la racine du dépôt : 180 px pour Apple (`apple-touch-icon.png`, iOS arrondit lui-même les coins), 192 et 512 px pour le manifeste, plus deux versions « maskable » (192 et 512 px) où tout est réduit à 80 % pour tenir dans le cercle de sécurité d'Android. Elles sont dessinées avec la vraie police Anton, sans transparence.

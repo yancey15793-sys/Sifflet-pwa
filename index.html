@@ -11,8 +11,8 @@
 <meta name="description" content="FanSight : scores en direct et actualités de tes équipes.">
 <title>FanSight</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,600&display=swap">
@@ -741,7 +741,9 @@ function ago(ms) {
   return h < 24 ? `il y a ${h} h` : new Date(ms).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
 }
 
-/* ---------- réseau : direct puis cascade de proxies ---------- */
+/* ---------- réseau : direct, puis notre proxy Cloudflare, puis la cascade de proxies gratuits ---------- */
+/* Adresse du Worker Cloudflare (worker.js), sans « / » final. Vide : on passe directement aux proxies gratuits. */
+const OWN_PROXY = '';
 const PROXIES = [
   u => 'https://corsproxy.io/?url=' + encodeURIComponent(u),
   u => 'https://api.allorigins.win/raw?url=' + encodeURIComponent(u),
@@ -762,6 +764,7 @@ async function fetchT(url, ms) {
 }
 async function getText(url, { direct = true, timeout = 8000 } = {}) {
   if (direct) { try { return await fetchT(url, timeout); } catch (e) { } }
+  if (OWN_PROXY) { try { const txt = await fetchT(OWN_PROXY + '/?url=' + encodeURIComponent(url), timeout); if (txt && txt.length >= 40) return txt; } catch (e) { } }
   const order = PROXIES.map((p, i) => i).sort((a, b) => (a === bestProxy ? -1 : b === bestProxy ? 1 : a - b));
   let last;
   for (const i of order) {
