@@ -1,0 +1,91 @@
+/* FanSight · partie 1 : vérifications de base, sans dépendance.
+   - JS : node --check sur le JS en ligne d'index.html, sur sw.js et sur worker.js.
+   - HTML : équilibre des balises (hors <script>, <style> et commentaires).
+   - Manifeste : JSON valide, champs attendus, icônes présentes à la racine.
+   - Service worker : chaque fichier de EXTRA_FILES existe à la racine (le piège du dossier icons/).
+   - index.html : chaque icône et le manifeste qu'il cite existent ; pas de dossier pour les icônes. */
+import { readFileSync, writeFileSync, existsSync, mkdtempSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { join, dirname } from 'node:path';
+import { tmpdir } from 'node:os';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const read = f => readFileSync(join(ROOT, f), 'utf8');
+const fails = [];
+const ok = (cond, label, detail = '') => { console.log((cond ? 'OK    ' : 'ÉCHEC ') + label + (cond || !detail ? '' : ' : ' + detail)); if (!cond) fails.push(label); };
+const tmp = mkdtempSync(join(tmpdir(), 'fs-static-'));
+
+function nodeCheck(code, name) {
+  const f = join(tmp, name); writeFileSync(f, code);
+  try { execFileSync(process.execPath, ['--check', f], { stdio: 'pipe' }); return ''; }
+  catch (e) { return String(e.stderr || e.message).split('\n').slice(0, 6).join('\n'); }
+}
+
+/* ---- index.html : JS ---- */
+const html = read('index.html');
+// chaque bloc <script> est vérifié seul, et l'erreur renvoie à la bonne ligne d'index.html
+const scripts = [...html.matchAll(/<script(\s[^>]*)?>([\s\S]*?)<\/script>/g)].filter(m => !/\bsrc=/.test(m[1] || ''));
+ok(scripts.length > 0, 'index.html contient du JS en ligne');
+let errJs = '';
+for (const m of scripts) {
+  const first = html.slice(0, m.index + m[0].indexOf('>') + 1).split('\n').length - 1; // ligne où le code commence, moins 1
+  const e = nodeCheck(m[2], 'bloc.js');
+  if (e) { errJs = e.replace(/^\S*bloc\.js:(\d+)/m, (_, n) => 'index.html, ligne ' + (first + +n)); break; }
+}
+ok(!errJs, 'node --check sur le JS d\'index.html', errJs);
+const errSw = nodeCheck(read('sw.js'), 'sw.js');
+ok(!errSw, 'node --check sur sw.js', errSw);
+const errW = nodeCheck(read('worker.js'), 'worker.mjs');
+ok(!errW, 'node --check sur worker.js', errW);
+
+/* ---- index.html : balises ---- */
+const VOID = new Set(['meta', 'link', 'br', 'img', 'input', 'hr', 'source', 'area', 'base', 'col', 'embed', 'param', 'track', 'wbr']);
+const body = html.replace(/<!--[\s\S]*?-->/g, '').replace(/<script(\s[^>]*)?>[\s\S]*?<\/script>/g, '').replace(/<style(\s[^>]*)?>[\s\S]*?<\/style>/g, '');
+const stack = [], bad = [];
+for (const m of body.matchAll(/<(\/?)([a-zA-Z][\w-]*)\b[^>]*?(\/?)>/g)) {
+  const [, close, t0, self] = m; const t = t0.toLowerCase();
+  if (VOID.has(t) || self) continue;
+  if (!close) stack.push(t);
+  else if (stack[stack.length - 1] === t) stack.pop();
+  else bad.push(`</${t}> alors que <${stack[stack.length - 1] || '—'}> est ouverte`);
+}
+ok(!stack.length && !bad.length, 'balises HTML équilibrées', [...bad.slice(0, 3), stack.length ? 'non fermées : ' + stack.join(', ') : ''].filter(Boolean).join(' ; '));
+
+/* ---- manifeste ---- */
+let man = null;
+try { man = JSON.parse(read('manifest.webmanifest')); } catch (e) { }
+ok(!!man, 'manifest.webmanifest est un JSON valide');
+if (man) {
+  ok(man.name === 'FANSIGHT' && man.short_name === 'FanSight', 'nom du manifeste (FANSIGHT, FanSight)', `${man.name} / ${man.short_name}`);
+  ok(man.display === 'standalone' && man.start_url === './' && man.scope === './', 'manifeste : standalone, start_url et scope à ./');
+  const icons = man.icons || [];
+  ok(icons.some(i => i.sizes === '192x192') && icons.some(i => i.sizes === '512x512') && icons.some(i => /maskable/.test(i.purpose || '')), 'manifeste : icônes 192, 512 et maskable');
+  for (const i of icons) {
+    ok(!i.src.includes('/'), `icône du manifeste à la racine (${i.src})`, 'pas de dossier : l\'envoi depuis l\'iPad ne les crée pas');
+    ok(existsSync(join(ROOT, i.src)), `icône du manifeste présente (${i.src})`);
+  }
+}
+
+/* ---- index.html : liens vers le manifeste et les icônes ---- */
+for (const m of html.matchAll(/<link[^>]+rel="(manifest|apple-touch-icon|icon)"[^>]*href="([^"]+)"/g)) {
+  ok(existsSync(join(ROOT, m[2])), `fichier cité par index.html présent (${m[2]})`);
+}
+
+/* ---- service worker ---- */
+const sw = read('sw.js');
+const ex = /EXTRA_FILES\s*=\s*\[([^\]]*)\]/.exec(sw);
+ok(!!ex, 'sw.js déclare EXTRA_FILES');
+if (ex) for (const f of [...ex[1].matchAll(/'([^']+)'/g)].map(m => m[1])) ok(existsSync(join(ROOT, f)), `fichier gardé par sw.js présent (${f})`);
+ok(/const V = '\d+\.\d+\.\d+'/.test(sw), 'sw.js a un numéro de version');
+
+/* ---- règles du projet ---- */
+const own = /const OWN_PROXY = '([^']*)'/.exec(html);
+ok(!!own && /^https:\/\/[^/]+$/.test(own[1]), 'OWN_PROXY est une adresse https sans « / » final', own ? own[1] : 'absent');
+ok(!/localStorage\.(?:get|set)Item\(\s*'fansight\./.test(html), 'les clés de stockage gardent le préfixe sifflet.');
+ok(!/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(html.replace(/<script[\s\S]*?<\/script>/g, m => m.replace(/\/\/.*|\/\*[\s\S]*?\*\//g, ''))), 'aucun emoji dans l\'app (icônes SVG uniquement)');
+const wr = read('wrangler.toml');
+ok(/^name = "fansight-pwa"$/m.test(wr) && /^main = "worker.js"$/m.test(wr) && /^\[previews\]$/m.test(wr), 'wrangler.toml : nom, point d\'entrée et bloc [previews]');
+
+console.log(fails.length ? `\n${fails.length} vérification(s) en échec.` : '\nToutes les vérifications passent.');
+process.exit(fails.length ? 1 : 0);

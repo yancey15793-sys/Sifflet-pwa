@@ -1,0 +1,17 @@
+{
+  "name": "fansight-tests",
+  "private": true,
+  "type": "module",
+  "description": "Tests automatiques de FanSight (hors de la racine pour que Cloudflare n'installe rien)",
+  "scripts": {
+    "static": "node static.mjs",
+    "worker": "node worker.test.mjs",
+    "e2e": "playwright test",
+    "fixtures": "node fixtures/record.mjs",
+    "canary": "node canary.mjs",
+    "test": "node static.mjs && node worker.test.mjs && playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0"
+  }
+}
