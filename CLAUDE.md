@@ -29,6 +29,7 @@ App mobile de scores en direct et d'actualités sportives, multisport, dans l'es
 - Ne jamais modifier la structure CSS/HTML existante ni substituer des valeurs sans permission explicite.
 - Livrer en parties numérotées, validées une par une, et toujours fournir le fichier final.
 - Avant chaque livraison : `node --check` sur le JS et vérification de l'équilibre des balises HTML.
+- Aucun nom de club ou de ligue n'est rogné (« … ») : un nom trop long passe à la ligne.
 - Une ligne sans contenu est masquée sans message. Un état vide n'apparaît que quand tout un écran est vide.
 - Yancey tranche vite ; une fois qu'il a validé, exécuter sans redemander.
 
@@ -69,6 +70,9 @@ App mobile de scores en direct et d'actualités sportives, multisport, dans l'es
   - « Plus tard », ou « Passer » sans sélection, gardent les suivis par défaut. « Revoir les premiers pas » dans Mon espace rouvre la sélection avec les suivis actuels.
 - **Rails des suivis :** l'Accueil a des tuiles carrées sur la couleur du club, comme chez B/R. Actus et Découvrir ont des pilules horizontales, comme chez ESPN, qui filtrent la page. La couleur de club est la seule exception au refus des couleurs vives, et elle est limitée au rail de l'accueil.
 - **Ordre libre des favoris (comme theScore) :** clubs et ligues sont mélangés dans un seul ordre, choisi par l'utilisateur. On le range de trois façons : sur le rail de l'accueil (appui long sur une tuile, puis glisser, puis « Terminé »), dans Mon espace (liste unique « Mes favoris » avec poignées et flèches), et à l'étape « Range tes favoris » des premiers pas.
+- **Pages club et ligue (comme theScore, FotMob, The Athletic) :** toucher une tuile du rail ouvre la page du suivi. Le rail ne filtre plus l'accueil. On ouvre aussi une page depuis le centre de match (logos et nom de la ligue), les classements, l'accordéon « Tous les matchs », les en-têtes de bloc d'Actus et Mon espace. Tout club ESPN a sa page, mais le bouton « Suivre » et l'œil ne sont proposés que pour les 29 clubs du catalogue.
+  - **Club :** en-tête sur la couleur principale du club, puis les onglets Aperçu (prochain match, dernier résultat, forme sur 5 matchs, actus), Matchs, Classement, Effectif et Actus.
+  - **Ligue :** en-tête sur la couleur de la ligue, puis les onglets Matchs (barre des jours), Classement, Actus et Équipes.
 - **Sens des équipes :** l'équipe à l'extérieur passe en premier dans les quatre sports US (NBA, NFL, MLB, NHL). Le domicile reste en premier en football.
 
 ## 5. Écrans du canevas (fichiers du projet Claude Design)
@@ -93,7 +97,7 @@ Le fichier unique est assemblé à partir de quatre blocs JS, dans cet ordre.
 
 - **Utilitaires :** `$`, `$$`, `esc()` (échappement obligatoire de tout texte externe) et `svg(name)` (icônes dans l'objet `I`).
 - **`LEAGUES`** : `pl`, `ll`, `l1`, `ucl`, `sa`, `bl`, `nba`, `nfl`, `mlb`, `nhl`. Chaque ligue a `sport` (le segment ESPN : `soccer`, `basketball`, `football`, `baseball`, `hockey`), `lg` (slug ESPN), `kw` (mots-clés pour les actus) et `logo`.
-- **`TEAMS`** : 29 clubs (11 de football, 6 NBA, 4 NFL, 4 MLB, 4 NHL). Chaque club a `l` (sa ligue), `espn` (id d'équipe ESPN, les 29 vérifiés le 17 décembre 2026), `m` (morceaux de nom pour reconnaître les matchs), `kw` (mots-clés pour les actus), `logo` (CDN ESPN), `bbc` (slug du flux BBC par club, s'il existe) `short` (nom court du rail, si le nom est trop long) et `col` (couleur de fond de la tuile, relevée sur ESPN le 17 décembre 2026). Les ligues ont aussi un `col`, choisi d'après leur identité visuelle (pas fourni par ESPN).
+- **`TEAMS`** : 29 clubs (11 de football, 6 NBA, 4 NFL, 4 MLB, 4 NHL). Chaque club a `l` (sa ligue), `espn` (id d'équipe ESPN, les 29 vérifiés le 17 décembre 2026), `m` (morceaux de nom pour reconnaître les matchs), `kw` (mots-clés pour les actus), `logo` (CDN ESPN), `bbc` (slug du flux BBC par club, s'il existe) `short` (nom court du rail, si le nom est trop long) et `col` (couleur de fond de la tuile, relevée sur ESPN le 17 décembre 2026) et, si elle diffère, `pc` (couleur principale, pour l'en-tête de la page club). Les ligues ont aussi un `col`, choisi d'après leur identité visuelle (pas fourni par ESPN).
 - **Sports :** `SPORT_FR` (libellés), `SPORT_ORDER` (ordre d'affichage) et `awayFirst(g)` (vrai pour tout sport autre que le football). `nickOf(T)` donne le nom court d'un club (`short`, sinon le nom sans la ville).
 - **`BASE_SOURCES`** : les flux RSS.
   - L'Équipe Football et Basket (`dwh.lequipe.fr`).
@@ -154,6 +158,8 @@ Le fichier unique est assemblé à partir de quatre blocs JS, dans cet ordre.
   - NBA : Résumé (meilleurs joueurs), Équipes, Joueurs, Classement.
 - **Statuts (`gStatus`) :** minute et mi-temps en football ; quart-temps en NBA et NFL (« QT3 », « Prol. ») ; manches en MLB (« Haut 5e », « Bas 7e ») ; périodes en NHL (« 2e pér. », « Pause », « Prol. », « TAB »). Le tableau par période du centre de match suit le même découpage.
 - **Onglets du centre de match :** Joueurs seulement en NBA (colonnes PTS, REB, AST). NFL, MLB et NHL ont Résumé, Équipes et Classement.
+- **Pages club et ligue :** pile `PG.stack` d'entrées `{kind:'team'|'league', lk, id, ck, tab, day, seed}`, rendue dans `#page` par `renderPage()` (`teamPage`, `leaguePage`). `openTeam(lk, id)` rattache un club du catalogue à sa ligue d'origine (`catClub`). `pgLoad()` charge en parallèle `teams/{id}`, `teams/{id}/schedule` (plus `?fixture=true` en football, pour les matchs à venir), `teams/{id}/roster` et le classement `apis/v2/sports/{sport}/{lg}/standings` (`standGroups` parcourt les `children`). Les matchs du calendrier passent par `normGame()` (le score peut y être un objet) et sont rangés dans `D.extra`, pour que `findGame()` et le centre de match les retrouvent. Cache : 5 min pour un club, 10 min pour un classement.
+- **Couches et retour iOS :** `UI.layers` empile `match`, `reader` et `page`, et chaque ouverture prend un `z-index` croissant (`layerOpen`, `layerClose`). Le retour iOS et Échap ferment la couche du dessus.
 - **Rangement au doigt :** un moteur commun (`dragStart`, `dragEnd`, objet `DRAG`) déplace les éléments marqués `data-fi` par translation, puis appelle un rappel avec les rangs de départ et d'arrivée (`moveIn`). Il sert à l'horizontale pour le rail et à la verticale pour les poignées `data-drag` (`me` pour Mon espace, `ob` pour les premiers pas). L'appui long sur le rail dure 450 ms et s'annule si le doigt bouge de plus de 8 px. Pendant un glisser, `touchmove` est bloqué pour qu'iOS ne fasse pas défiler la page, et le clic qui suit est ignoré (`UI.noClick`). `UI.railEdit` garde le rail en mode rangement.
 - **Premiers pas :** objet `OB` (`step`, `tab`, `q`, `sel`, `spo`, `fromMe`), rendu dans `#onb` par `obRender()` ; `obUpdate()` redessine la liste et le bac sans toucher au champ de recherche. `obFinish(true)` enregistre `S.clubs`, `S.leagues` et `S.spoiler` dans l'ordre du bac, puis synchronise les actus. Les actions passent par `data-act="ob-…"`.
 - **Lecteur :** Readability 0.5.0 et DOMPurify 3.1.6, chargés à la demande depuis jsdelivr. Si l'extraction échoue, il affiche le résumé de l'actu et un bouton vers l'article d'origine.

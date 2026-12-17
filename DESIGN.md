@@ -2,7 +2,7 @@
 
 Ce design system reprend les principes de Nike en version sombre : la photo porte l'écran, le blanc porte l'information, et une surface grise sert de scène. Il n'y a ni ombre ni décor. Toute la couleur vient des photos ; le rouge et le citron sont des signaux, jamais un décor.
 
-**Seule exception :** la couleur des clubs et des ligues, en fond des tuiles du rail de l'accueil, et nulle part ailleurs (champ `col` du catalogue).
+**Exceptions :** la couleur des clubs et des ligues est permise à deux endroits seulement : en fond des tuiles (rail de l'accueil, grille Équipes) et dans l'en-tête des pages club et ligue (champs `col` et `pc` du catalogue). Partout ailleurs, la règle reste la même.
 
 ## Couleurs
 
@@ -38,6 +38,10 @@ Le vert `#8fd694` sert uniquement au point « source à jour » dans Mon espace.
   | Surtitre | 12 px, 600, en capitales, espacement 0,08em, gris |
 
 - **Newsreader** : titres d'articles et corps du lecteur (titre 32 px en 600, corps 20 px avec un interligne de 1,6). Jamais Anton pour un titre d'article.
+
+## Noms
+
+Un nom de club ou de ligue n'est jamais coupé par « … ». S'il est trop long pour sa place, il passe à la ligne, avec un interligne de 1,25 à 1,3. Dans le rail, le nom est centré sous la tuile, sur 72 px de large, et peut tenir sur deux lignes.
 
 ## Formes et espacement
 
@@ -91,6 +95,13 @@ Le vert `#8fd694` sert uniquement au point « source à jour » dans Mon espace.
   - Bac des choix : logos de 48 px (rayon 16) avec une pastille blanche numérotée de 20 px, puis la pilule « Continuer ». Sans choix, la pilule passe en Surface et dit « Choisis au moins un suivi ».
   - Rangement : mêmes lignes que Mon espace, avec un bouton œil barré pour le mode sans spoiler (inversé en blanc quand il est actif).
 - **Liste « Mes favoris » (Mon espace, premiers pas) :** une ligne par favori : logo de 30 px, nom en 16 px 600 avec « Club · ligue » ou « Ligue · sport » en dessous, flèches haut et bas, puis une poignée à trois traits (32 × 44 px) tout à droite. La ligne prise passe sur fond Surface et suit le doigt.
+- **Page club ou ligue :**
+  - En-tête sur la couleur du club (sa couleur principale) ou de la ligue, avec un texte noir ou blanc selon la clarté du fond. Il contient un bouton retour rond, l'œil sans spoiler et la pilule « Suivi » (blanche, ou noire sur un fond clair ; « Suivre » sur fond translucide si le club n'est pas suivi). Viennent ensuite la tuile du logo (64 px, rayon 18, sur sa couleur de rail), le nom en Anton 34 px, la ligue soulignée (lien vers sa page) et jusqu'à trois chiffres en Anton 24 px.
+  - Sous l'en-tête, les onglets texte habituels, collants sous la barre d'état. Tout le contenu est sur le fond noir.
+  - Forme : 5 pastilles de 36 px (rayon 10). Victoire en blanc avec la lettre noire, nul en Surface haute, défaite en simple contour. Ni vert ni rouge.
+  - Classement : grille `28px | 1fr | 36px | 44px | 40px`, logo de 22 px. Le club de la page et les clubs suivis sont sur fond Surface, et la dernière colonne est en gras.
+  - Calendrier : grille `64px | 1fr | auto` (date, affiche, score ou heure). Une défaite est en gris, le direct en rouge.
+  - Effectif : numéro en Anton 18 px gris, nom en 15 px 600, âge en légende.
 - **Écran vide :** seulement quand tout l'écran est vide. Un titre de 20 px, une phrase grise et une pilule blanche. Une ligne sans contenu est masquée sans message.
 
 ## Logos
