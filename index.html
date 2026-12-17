@@ -775,7 +775,7 @@ function logo(src, abbr, cls = '') {
 /* =========================================================
    DONNÉES
    ========================================================= */
-const D = { days: {}, loading: {}, news: [], src: {}, newsAt: 0, syncing: false, newsDemo: false, summary: {}, extra: {}, team: {}, stand: {}, standY: {}, cal: {}, sea: {}, lteams: {}, lteamsP: {} };
+const D = { days: {}, loading: {}, news: [], src: {}, newsAt: 0, syncing: false, newsDemo: false, summary: {}, extra: {}, team: {}, stand: {}, standY: {}, cal: {}, sea: {}, lteams: {}, lteamsP: {}, lteamsErr: {} };
 
 /* ---------- ESPN : tableau des matchs ---------- */
 const espnBase = L => `https://site.api.espn.com/apis/site/v2/sports/${L.sport}/${L.lg}`;
@@ -1214,16 +1214,28 @@ function teamEntry(lk, t) {
 }
 function addXTeam(key, e) { if (!TEAMS[key]) TEAMS[key] = e; if (e.x) S.xteams[key] = e; }
 function dropXTeam(key) { if (S.xteams[key] && !S.fav.includes('C:' + key)) { delete S.xteams[key]; save(); } }
-async function loadLeagueTeams(lk) {
-  if (D.lteams[lk]) return D.lteams[lk]; if (D.lteamsP[lk]) return D.lteamsP[lk];
+const LT_KEY = 'sifflet.lteams';
+const ltStore = (() => { try { return JSON.parse(localStorage.getItem(LT_KEY) || '{}') || {}; } catch (e) { return {}; } })();
+const ltSlim = t => ({ id: t.id, displayName: t.displayName, shortDisplayName: t.shortDisplayName, name: t.name, abbreviation: t.abbreviation, color: t.color, logos: t.logos && t.logos[0] ? [{ href: t.logos[0].href }] : [], defaultLeague: t.defaultLeague ? { slug: t.defaultLeague.slug } : undefined });
+const ltBuild = (lk, raw) => raw.map(t => Object.assign({ t }, teamEntry(lk, t))).sort((a, b) => a.e.name.localeCompare(b.e.name, 'fr'));
+function loadLeagueTeams(lk, force) {
+  if (D.lteams[lk] && !force) return Promise.resolve(D.lteams[lk]);
+  const c = ltStore[lk];
+  if (!force && c && Array.isArray(c.teams) && c.teams.length && now() - c.at < 7 * DAY) { D.lteams[lk] = ltBuild(lk, c.teams); return Promise.resolve(D.lteams[lk]); }
+  if (D.lteamsP[lk]) return D.lteamsP[lk];
   D.lteamsP[lk] = (async () => {
-    try { const j = await getJSON(`${espnBase(LEAGUES[lk])}/teams?limit=200`, { timeout: 8000 }); const lg = (((j.sports || [])[0] || {}).leagues || [])[0];
-      D.lteams[lk] = ((lg && lg.teams) || []).map(x => x.team).filter(Boolean).map(t => Object.assign({ t }, teamEntry(lk, t))).sort((a, b) => a.e.name.localeCompare(b.e.name, 'fr')); }
-    catch (er) { D.lteams[lk] = []; }
+    try {
+      const j = await getJSON(`${espnBase(LEAGUES[lk])}/teams?limit=200`, { timeout: 12000 }); const lg = (((j.sports || [])[0] || {}).leagues || [])[0];
+      const raw = ((lg && lg.teams) || []).map(x => x.team).filter(t => t && t.id);
+      if (!raw.length) throw new Error('vide');
+      D.lteams[lk] = ltBuild(lk, raw); delete D.lteamsErr[lk];
+      ltStore[lk] = { at: now(), teams: raw.map(ltSlim) }; try { localStorage.setItem(LT_KEY, JSON.stringify(ltStore)); } catch (e) { }
+    } catch (er) { D.lteamsErr[lk] = now(); if (c && Array.isArray(c.teams) && c.teams.length) D.lteams[lk] = ltBuild(lk, c.teams); }
     delete D.lteamsP[lk]; return D.lteams[lk];
   })();
   return D.lteamsP[lk];
 }
+const ltFailed = lk => !D.lteams[lk] && D.lteamsErr[lk] && now() - D.lteamsErr[lk] < 60000;
 
 /* ---------- coque d'application ---------- */
 const WIDE = window.matchMedia ? matchMedia('(min-width: 768px)') : { matches: false };
@@ -1593,6 +1605,7 @@ function obList() {
   const ls = L.filter(x => x.sport === OB.tab);
   let more = '';
   ls.forEach(lg => { const lt = D.lteams[lg.k];
+    if (!lt && ltFailed(lg.k)) { more += `<div class="ob-sec eyebrow">Tous les clubs · ${esc(lg.name)}</div><button class="more" data-act="lt-retry" data-k="${lg.k}"><span>Liste indisponible pour l’instant. Réessayer</span>${svg('sync', 'chev')}</button>`; return; }
     if (!lt) { loadLeagueTeams(lg.k).then(() => { if (OB.step === 1 && OB.tab === lg.sport) obUpdate(); }); more += `<div class="ob-sec eyebrow">Tous les clubs · ${esc(lg.name)}</div><div class="skel"></div><div class="skel"></div>`; return; }
     const rows = lt.filter(r0 => !(TEAMS[r0.key] && !TEAMS[r0.key].x)).map(r0 => { const sp = LEAGUES[r0.e.l].sport; const nick = nickOf(r0.e); const us = sp !== 'soccer' && nick !== r0.e.name;
       return obRow({ id: 'C:' + r0.key, k: r0.key, X: r0.e, sport: sp, top: us ? r0.e.name.replace(nick, '').trim().replace(/^de\s+/, '') : lg.name, name: us ? nick : r0.e.name }); });
@@ -1690,7 +1703,7 @@ async function pgLoad(p) {
   }
   await pgStand(p.lk);
   if (p.kind === 'team') await pgHist(p.lk);
-  if (p.kind === 'league') await Promise.all([seaInit(p.lk), loadLeagueTeams(p.lk)]);
+  if (p.kind === 'league') { const rr = () => { if (pgTop() === p) renderPage(); }; await Promise.all([loadLeagueTeams(p.lk).then(rr), seaInit(p.lk).then(rr)]); }
 }
 const ordFr = n => n === 1 ? '1er' : n + 'e';
 const standEntry = (lk, id) => { const s = D.stand[lk]; if (!s) return null; for (const g of s.groups) { const e = g.entries.find(x => x.team && String(x.team.id) === String(id)); if (e) return e; } return null; };
@@ -1781,7 +1794,8 @@ function leaguePage(p) {
   else if (p.tab === 'news') b = newsFor('league', p.lk).slice(0, 40).map(n => rowN(n)).join('');
   else {
     const lt = D.lteams[p.lk];
-    if (!lt) b = pgSkel();
+    if (!lt && ltFailed(p.lk)) b = `<div class="empty" style="padding:40px 0 0"><b>Liste des clubs indisponible</b><span>ESPN n’a pas répondu à temps. Vérifie ta connexion et réessaie.</span><button class="btn" data-act="lt-retry" data-k="${p.lk}">Réessayer</button></div>`;
+    else if (!lt) { b = pgSkel(); loadLeagueTeams(p.lk).then(() => { if (pgTop() === p) renderPage(); }); }
     else if (lt.length) b = `<p class="ob-none" style="margin:16px 0 4px">Touche + pour suivre un club. Il rejoint ton rail et tes actus.</p>` + lt.map(r0 => { const on = S.fav.includes('C:' + r0.key); const col = r0.e.col || 'var(--s2)';
       return `<div class="lrow"><button class="go" data-act="page-team" data-lk="${p.lk}" data-id="${esc(r0.e.espn)}" data-n="${esc(r0.e.name)}" data-abbr="${esc(r0.e.abbr)}" data-logo="${esc(r0.e.logo)}"><span class="t" style="background:${col};color:${isLight(col) ? '#111' : '#fff'}">${logo(r0.e.logo, r0.e.abbr)}</span><span style="min-width:0"><b>${esc(r0.e.name)}</b>${on ? '<small>Dans tes favoris</small>' : ''}</span></button><button class="ib ${on ? 'on' : ''}" data-act="lg-tog" data-key="${esc(r0.key)}" aria-pressed="${on}" aria-label="${on ? 'Ne plus suivre ' : 'Suivre '}${esc(r0.e.name)}">${svg(on ? 'Officiel' : 'plus')}</button></div>`; }).join('');
   }
@@ -1970,7 +1984,7 @@ document.addEventListener('click', e => {
     case 'pg-back': pgBack(); break;
     case 'pg-tab': { const p = pgTop(); if (!p) break; p.tab = k; p.placed = false; renderPage(); if (k !== 'matchs') $('#page').scrollTop = 0; break; }
     case 'pg-day': { const p = pgTop(); if (!p) break; p.day = +t.dataset.o; renderPage(); loadDay(ymd(dayOf(p.day))).then(() => { if (pgTop() === p) renderPage(); }); break; }
-    case 'pg-retry': { const p = pgTop(); if (!p) break; delete D.team[p.lk + ':' + p.id]; delete D.stand[p.lk]; delete D.sea[p.lk]; p.placed = false; renderPage(); pgLoad(p).then(() => { if (pgTop() === p) renderPage(); }); break; }
+    case 'pg-retry': { const p = pgTop(); if (!p) break; delete D.team[p.lk + ':' + p.id]; delete D.stand[p.lk]; delete D.sea[p.lk]; delete D.lteamsErr[p.lk]; if (p.kind === 'league' && !(D.lteams[p.lk] || []).length) delete D.lteams[p.lk]; p.placed = false; renderPage(); pgLoad(p).then(() => { if (pgTop() === p) renderPage(); }); break; }
     case 'pg-follow': { const p = pgTop(); if (!p) break;
       if (p.kind === 'team' && !p.ck) { const d0 = D.team[p.lk + ':' + p.id]; const src = (d0 && d0.info) || { id: p.id, displayName: p.seed.name, abbreviation: p.seed.abbr, logos: p.seed.logo ? [{ href: p.seed.logo }] : [] }; const r0 = teamEntry(p.lk, src); addXTeam(r0.key, r0.e); p.ck = r0.key; }
       const id = p.kind === 'team' ? 'C:' + p.ck : 'L:' + p.lk;
@@ -1982,6 +1996,7 @@ document.addEventListener('click', e => {
       else { addXTeam(r0.key, r0.e); setFav(S.fav.concat(id)); toast(`${r0.e.name} ajouté`); syncNews(); }
       renderView(UI.view); renderPage(); break; }
     case 'sheet-lg': closeSheet(); openLeague(k, 'teams'); break;
+    case 'lt-retry': delete D.lteamsErr[k]; loadLeagueTeams(k, true).then(() => { renderPage(); if (OB.step === 1) obUpdate(); }); renderPage(); if (OB.step === 1) obUpdate(); break;
     case 'pg-spo': { const p = pgTop(); if (!p) break; const sk = p.kind === 'team' ? p.ck : p.lk; S.spoiler[sk] = !S.spoiler[sk]; save(); renderView(UI.view); renderPage(); break; }
     case 'filter-clear': UI.filter = null; renderHome(); break;
     case 'day': changeDay(+t.dataset.o); break;
