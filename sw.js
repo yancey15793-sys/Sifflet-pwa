@@ -4,14 +4,16 @@
      marquée par l'en-tête x-fs-cache (heure de la réponse, en ms) pour la ligne « mis à jour il y a… ».
    - Logos ESPN, polices et bibliothèques du lecteur : copie gardée d'abord, 400 fichiers au plus.
    - Actus et proxies : pas touchés (l'app a déjà son propre cache). */
-const V = '0.3.0';
+const V = '0.3.1';
 const SHELL = 'fs-shell-' + V, ESPN = 'fs-espn-v1', STATIC = 'fs-static-v1';
-const SHELL_FILES = ['./', 'manifest.webmanifest', 'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png'];
+// seule l'app est indispensable : une icône absente ne doit pas faire échouer l'installation
+const EXTRA_FILES = ['manifest.webmanifest', 'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 const STATIC_HOSTS = ['a.espncdn.com', 'fonts.googleapis.com', 'fonts.gstatic.com', 'cdn.jsdelivr.net'];
 const MAX = { [ESPN]: 150, [STATIC]: 400 };
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(SHELL).then(c => c.addAll(SHELL_FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(SHELL).then(c => c.add('./').then(() => Promise.all(EXTRA_FILES.map(f => c.add(f).catch(() => { })))))
+    .then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('fs-shell-') && k !== SHELL).map(k => caches.delete(k))))
@@ -78,6 +80,7 @@ async function stat(e) {
 self.addEventListener('fetch', e => {
   const req = e.request; if (req.method !== 'GET') return;
   const u = new URL(req.url);
+  if (u.searchParams.has('fs-check')) return; // vérification de nouvelle version : toujours le réseau
   if (req.mode === 'navigate' && u.origin === location.origin) { const net = shellNet(req); e.waitUntil(net); e.respondWith(shell(net)); return; }
   if (u.origin === location.origin) { e.respondWith(caches.match(req, { ignoreSearch: true }).then(h => h || fetch(req))); return; }
   if (u.hostname === 'site.api.espn.com' && !/\/news\b/.test(u.pathname)) { const net = espnNet(req); e.waitUntil(net); e.respondWith(espn(req, net)); return; }
