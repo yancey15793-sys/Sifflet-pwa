@@ -108,6 +108,7 @@ Un nom de club ou de ligue n'est jamais coupé par « … ». S'il est trop long
 - **Barre de page (club, ligue) :** 56 px plus la zone de la barre d'état, sur la couleur de l'en-tête. Le nom en Anton 20 px apparaît en fondu au défilement.
 - **Journées d'une ligue :** chaque journée est un bloc Surface (rayon 24, marges internes de 16 px, 14 px entre deux blocs). L'en-tête du bloc reste collé sous les onglets. La prochaine journée a un contour blanc de 1 px à 45 % et le badge citron « PROCHAINE ».
 - **Grand écran (768 px et plus) :** navigation verticale de 96 px à gauche, avec un filet à droite, et des entrées de 76 px de haut. L'Accueil est sur deux colonnes (`1fr | 340px`), la colonne d'actus étant séparée par un filet doux et collée sous l'en-tête. Les autres vues font 760 px de large.
+- **Onglet Équipes d'une ligue :** une ligne par club (logo carré de 48 px sur la couleur du club, nom en 16 px 600, « Dans tes favoris » en légende), puis un bouton rond de 44 px : + sur Surface, ou coche sur fond blanc pour un club suivi. Toucher le logo ou le nom ouvre la page du club.
 - **Écran vide :** seulement quand tout l'écran est vide. Un titre de 20 px, une phrase grise et une pilule blanche. Une ligne sans contenu est masquée sans message.
 
 ## Logos

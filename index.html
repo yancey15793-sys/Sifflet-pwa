@@ -337,6 +337,13 @@ img{display:block}
 .sqrow i{font-family:var(--an);font-style:normal;font-size:18px;color:var(--mu)}
 .sqrow b{font-size:15px;font-weight:600;line-height:1.3}
 .sqrow small{font-size:12px;color:var(--mu)}
+.lrow{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:10px;align-items:center;min-height:72px;border-bottom:1px solid var(--line)}
+.lrow .go{display:grid;grid-template-columns:48px minmax(0,1fr);gap:14px;align-items:center;text-align:left;min-width:0}
+.lrow .t{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.lrow .t .lg{width:48px;height:48px;border-radius:14px;background:transparent;color:inherit}
+.lrow .t .lg img{width:70%;height:70%}
+.lrow b{display:block;font-size:16px;font-weight:600;line-height:1.3}
+.lrow small{display:block;margin-top:2px;font-size:12px;color:var(--mu)}
 .tgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 10px;padding-top:20px}
 .tgrid button{display:flex;flex-direction:column;align-items:center;gap:8px}
 .tgrid .t{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;overflow:hidden}
@@ -689,9 +696,11 @@ const KEY = 'sifflet.v1';
 const DEF = {
   clubs: ['liv', 'nyk', 'rma'], leagues: ['pl', 'nba', 'll'],
   alerts: { kick: true, goal: true, end: true, lineup: false, news: true, night: true },
-  spoiler: { nba: true }, read: {}, off: {}, lastVisit: 0, briefRead: 0, name: '', onboarded: false
+  spoiler: { nba: true }, read: {}, off: {}, lastVisit: 0, briefRead: 0, name: '', onboarded: false, xteams: {}
 };
 let S = (() => { try { const v = JSON.parse(localStorage.getItem(KEY)); return Object.assign({}, DEF, v || {}); } catch (e) { return Object.assign({}, DEF); } })();
+if (!S.xteams || typeof S.xteams !== 'object') S.xteams = {};
+Object.keys(S.xteams).forEach(k => { const e = S.xteams[k]; if (!TEAMS[k] && e && LEAGUES[e.l]) TEAMS[k] = e; });
 if (!Array.isArray(S.fav)) S.fav = S.clubs.map(k => 'C:' + k).concat(S.leagues.map(k => 'L:' + k));
 S.fav = S.fav.filter((id, i, a) => a.indexOf(id) === i && (id[0] === 'C' ? TEAMS[id.slice(2)] : LEAGUES[id.slice(2)]));
 S.clubs = S.fav.filter(x => x[0] === 'C').map(x => x.slice(2)); S.leagues = S.fav.filter(x => x[0] === 'L').map(x => x.slice(2));
@@ -766,7 +775,7 @@ function logo(src, abbr, cls = '') {
 /* =========================================================
    DONNÉES
    ========================================================= */
-const D = { days: {}, loading: {}, news: [], src: {}, newsAt: 0, syncing: false, newsDemo: false, summary: {}, extra: {}, team: {}, stand: {}, standY: {}, cal: {}, sea: {} };
+const D = { days: {}, loading: {}, news: [], src: {}, newsAt: 0, syncing: false, newsDemo: false, summary: {}, extra: {}, team: {}, stand: {}, standY: {}, cal: {}, sea: {}, lteams: {}, lteamsP: {} };
 
 /* ---------- ESPN : tableau des matchs ---------- */
 const espnBase = L => `https://site.api.espn.com/apis/site/v2/sports/${L.sport}/${L.lg}`;
@@ -1187,6 +1196,35 @@ function renderHome() {
   const qi = $('#q'); if (qi && UI.searchOn && document.activeElement !== qi && UI._focusQ) { qi.focus(); UI._focusQ = false; qi.setSelectionRange(qi.value.length, qi.value.length); }
 }
 
+/* ---------- tous les clubs d'une ligue ---------- */
+const XT = {};
+const SPC = { soccer: 'so', basketball: 'ba', football: 'fo', baseball: 'bs', hockey: 'ho' };
+const lkOfSlug = slug => Object.keys(LEAGUES).find(k => LEAGUES[k].lg === slug) || null;
+function teamEntry(lk, t) {
+  const ck = catClub(lk, t.id); if (ck) return { key: ck, e: TEAMS[ck] };
+  const L = LEAGUES[lk]; const key = 'x' + SPC[L.sport] + String(t.id).replace(/[^0-9a-z]/gi, '');
+  if (TEAMS[key]) return { key, e: TEAMS[key] };
+  if (XT[key]) return { key, e: XT[key] };
+  const dl = t.defaultLeague && lkOfSlug(t.defaultLeague.slug || t.defaultLeague.abbreviation);
+  const name = t.displayName || t.name || ''; const short = t.shortDisplayName && t.shortDisplayName !== name ? t.shortDisplayName : '';
+  const lgo = (t.logos && t.logos[0] && t.logos[0].href) || t.logo || '';
+  const e = { name, abbr: t.abbreviation || name.slice(0, 3).toUpperCase(), l: dl && LEAGUES[dl].sport === L.sport ? dl : lk, espn: String(t.id), m: [name.toLowerCase()], kw: [name, t.name && t.name.length > 4 && t.name !== name ? t.name : null].filter(Boolean), logo: lgo, col: t.color ? '#' + t.color : '#2a2b2e', x: true };
+  if (short) e.short = short;
+  XT[key] = e; return { key, e };
+}
+function addXTeam(key, e) { if (!TEAMS[key]) TEAMS[key] = e; if (e.x) S.xteams[key] = e; }
+function dropXTeam(key) { if (S.xteams[key] && !S.fav.includes('C:' + key)) { delete S.xteams[key]; save(); } }
+async function loadLeagueTeams(lk) {
+  if (D.lteams[lk]) return D.lteams[lk]; if (D.lteamsP[lk]) return D.lteamsP[lk];
+  D.lteamsP[lk] = (async () => {
+    try { const j = await getJSON(`${espnBase(LEAGUES[lk])}/teams?limit=200`, { timeout: 8000 }); const lg = (((j.sports || [])[0] || {}).leagues || [])[0];
+      D.lteams[lk] = ((lg && lg.teams) || []).map(x => x.team).filter(Boolean).map(t => Object.assign({ t }, teamEntry(lk, t))).sort((a, b) => a.e.name.localeCompare(b.e.name, 'fr')); }
+    catch (er) { D.lteams[lk] = []; }
+    delete D.lteamsP[lk]; return D.lteams[lk];
+  })();
+  return D.lteamsP[lk];
+}
+
 /* ---------- coque d'application ---------- */
 const WIDE = window.matchMedia ? matchMedia('(min-width: 768px)') : { matches: false };
 function fixLayout(v) {
@@ -1331,7 +1369,8 @@ function renderMe() {
 function openSheet(kind) {
   const list = kind === 'club' ? Object.keys(TEAMS).filter(k => !S.clubs.includes(k)) : LEAGUE_ORDER.filter(k => !S.leagues.includes(k));
   const X = k => kind === 'club' ? TEAMS[k] : LEAGUES[k];
-  $('#sheet-in').innerHTML = `<div class="grab"></div><h2 class="h2" style="margin-bottom:8px">${kind === 'club' ? 'Suivre un club' : 'Suivre une ligue'}</h2>${list.length ? list.map(k => `<button class="opt" data-act="add" data-kind="${kind}" data-k="${k}">${logo(X(k).logo, X(k).abbr)}<span><b>${esc(X(k).name)}</b><small>${esc(kind === 'club' ? LEAGUES[X(k).l].name : X(k).sub)}</small></span>${svg('plus')}</button>`).join('') : '<p class="muted">Tu suis déjà tout le catalogue.</p>'}<button class="btn line" style="width:100%;margin-top:16px" data-act="sheet-close">Fermer</button>`;
+  const byLg = kind === 'club' ? `<div class="eyebrow" style="padding:6px 0 4px">Tous les clubs d’une ligue</div>${LEAGUE_ORDER.map(k => `<button class="opt" data-act="sheet-lg" data-k="${k}">${logo(LEAGUES[k].logo, LEAGUES[k].abbr)}<span><b>${esc(LEAGUES[k].name)}</b><small>${esc(LEAGUES[k].sub)}</small></span>${svg('chev')}</button>`).join('')}<div class="eyebrow" style="padding:22px 0 4px">Suggestions</div>` : '';
+  $('#sheet-in').innerHTML = `<div class="grab"></div><h2 class="h2" style="margin-bottom:8px">${kind === 'club' ? 'Suivre un club' : 'Suivre une ligue'}</h2>${byLg}${list.length ? list.map(k => `<button class="opt" data-act="add" data-kind="${kind}" data-k="${k}">${logo(X(k).logo, X(k).abbr)}<span><b>${esc(X(k).name)}</b><small>${esc(kind === 'club' ? LEAGUES[X(k).l].name : X(k).sub)}</small></span>${svg('plus')}</button>`).join('') : '<p class="muted">Tu suis déjà tout le catalogue.</p>'}<button class="btn line" style="width:100%;margin-top:16px" data-act="sheet-close">Fermer</button>`;
   $('#sheet').classList.add('on'); $('#sheet').setAttribute('aria-hidden', 'false');
 }
 const closeSheet = () => { $('#sheet').classList.remove('on'); $('#sheet').setAttribute('aria-hidden', 'true'); };
@@ -1513,6 +1552,8 @@ function obItems() {
     const T = TEAMS[k]; const sp = LEAGUES[T.l].sport; const nick = nickOf(T); const us = sp !== 'soccer' && nick !== T.name;
     return { id: 'C:' + k, k, X: T, sport: sp, top: us ? T.name.replace(nick, '').trim().replace(/^de\s+/, '') : LEAGUES[T.l].name, name: us ? nick : T.name, sub: LEAGUES[T.l].name + ' · ' + SPORT_FR[sp] };
   });
+  Object.keys(XT).forEach(k => { if (TEAMS[k]) return; const e = XT[k]; const sp = LEAGUES[e.l].sport; const nick = nickOf(e); const us = sp !== 'soccer' && nick !== e.name;
+    C.push({ id: 'C:' + k, k, X: e, sport: sp, top: us ? e.name.replace(nick, '').trim() : LEAGUES[e.l].name, name: us ? nick : e.name, sub: LEAGUES[e.l].name + ' · ' + SPORT_FR[sp] }); });
   return { L, C, all: L.concat(C) };
 }
 const obTabLabel = sp => sp === 'soccer' ? 'Football' : LEAGUES[LEAGUE_ORDER.find(k => LEAGUES[k].sport === sp)].name;
@@ -1523,6 +1564,7 @@ function obOpen(fromMe) {
 }
 function obFinish(commit) {
   if (commit) {
+    OB.sel.forEach(id => { const k = id.slice(2); if (id[0] === 'C' && !TEAMS[k] && XT[k]) addXTeam(k, XT[k]); });
     setFav(OB.sel.slice());
     OB.sel.forEach(x => { S.spoiler[x.slice(2)] = !!OB.spo[x.slice(2)]; });
     UI.filter = null; UI.pf = null;
@@ -1549,7 +1591,13 @@ function obList() {
     return obSec('Explorer par sport', sports) + obSec('Clubs populaires', OB_POP.map(k => obRow(C.find(c => c.k === k))));
   }
   const ls = L.filter(x => x.sport === OB.tab);
-  return obSec(ls.length > 1 ? 'Ligues' : 'Ligue', ls.map(obRow)) + obSec('Clubs', C.filter(x => x.sport === OB.tab).map(obRow));
+  let more = '';
+  ls.forEach(lg => { const lt = D.lteams[lg.k];
+    if (!lt) { loadLeagueTeams(lg.k).then(() => { if (OB.step === 1 && OB.tab === lg.sport) obUpdate(); }); more += `<div class="ob-sec eyebrow">Tous les clubs · ${esc(lg.name)}</div><div class="skel"></div><div class="skel"></div>`; return; }
+    const rows = lt.filter(r0 => !(TEAMS[r0.key] && !TEAMS[r0.key].x)).map(r0 => { const sp = LEAGUES[r0.e.l].sport; const nick = nickOf(r0.e); const us = sp !== 'soccer' && nick !== r0.e.name;
+      return obRow({ id: 'C:' + r0.key, k: r0.key, X: r0.e, sport: sp, top: us ? r0.e.name.replace(nick, '').trim().replace(/^de\s+/, '') : lg.name, name: us ? nick : r0.e.name }); });
+    more += obSec('Tous les clubs · ' + lg.name, rows); });
+  return obSec(ls.length > 1 ? 'Ligues' : 'Ligue', ls.map(obRow)) + obSec('Clubs populaires', C.filter(x => x.sport === OB.tab && !x.X.x).map(obRow)) + more;
 }
 function obTabs() {
   return [['pt', 'Pour toi']].concat(SPORT_ORDER.map(sp => [sp, obTabLabel(sp)])).map(([k, l]) => { const on = !OB.q && OB.tab === k; return `<button data-act="ob-tab" data-k="${k}" class="${on ? 'on' : ''}" aria-pressed="${on}">${esc(l)}</button>`; }).join('');
@@ -1596,7 +1644,7 @@ function layerOpen(name, el) { UI.layers.push(name); UI.z = Math.min((UI.z || 40
 function layerClose(name) { const i = UI.layers.lastIndexOf(name); if (i >= 0) UI.layers.splice(i, 1); if (!UI.layers.length) UI.z = 40; }
 const catClub = (lk, id) => { const sp = LEAGUES[lk] && LEAGUES[lk].sport; return Object.keys(TEAMS).find(k => TEAMS[k].espn === String(id) && LEAGUES[TEAMS[k].l].sport === sp) || null; };
 function openTeam(lk, id, seed) { if (!LEAGUES[lk]) return; const ck = catClub(lk, id); pgPush({ kind: 'team', lk: ck ? TEAMS[ck].l : lk, id: String(id), ck, tab: 'res', seed: seed || {} }); }
-function openLeague(lk) { if (LEAGUES[lk]) pgPush({ kind: 'league', lk, tab: 'matchs', day: 0 }); }
+function openLeague(lk, tab) { if (LEAGUES[lk]) pgPush({ kind: 'league', lk, tab: tab || 'matchs', day: 0 }); }
 function pgPush(p) {
   PG.stack.push(p); const el = $('#page'); layerOpen('page', el);
   el.classList.add('on'); el.setAttribute('aria-hidden', 'false'); el.scrollTop = 0; el.classList.remove('cmp');
@@ -1642,13 +1690,13 @@ async function pgLoad(p) {
   }
   await pgStand(p.lk);
   if (p.kind === 'team') await pgHist(p.lk);
-  if (p.kind === 'league') await seaInit(p.lk);
+  if (p.kind === 'league') await Promise.all([seaInit(p.lk), loadLeagueTeams(p.lk)]);
 }
 const ordFr = n => n === 1 ? '1er' : n + 'e';
 const standEntry = (lk, id) => { const s = D.stand[lk]; if (!s) return null; for (const g of s.groups) { const e = g.entries.find(x => x.team && String(x.team.id) === String(id)); if (e) return e; } return null; };
 function pgHeader(p, o) {
   const light = isLight(o.hc); const tc = light ? '#111' : '#fff';
-  const right = o.followable ? `<div style="display:flex;gap:10px"><button class="gb ${o.spo ? 'on' : ''}" data-act="pg-spo" aria-pressed="${!!o.spo}" aria-label="${o.spo ? 'Afficher les scores' : 'Mode sans spoiler'}">${svg('eye')}</button><button class="pgfollow ${o.fol ? '' : 'off'}" data-act="pg-follow" aria-pressed="${!!o.fol}">${svg(o.fol ? 'Officiel' : 'plus')}${o.fol ? o.folLab : 'Suivre'}</button></div>` : '';
+  const right = o.followable ? `<div style="display:flex;gap:10px">${o.spoOk === false ? '' : `<button class="gb ${o.spo ? 'on' : ''}" data-act="pg-spo" aria-pressed="${!!o.spo}" aria-label="${o.spo ? 'Afficher les scores' : 'Mode sans spoiler'}">${svg('eye')}</button>`}<button class="pgfollow ${o.fol ? '' : 'off'}" data-act="pg-follow" aria-pressed="${!!o.fol}">${svg(o.fol ? 'Officiel' : 'plus')}${o.fol ? o.folLab : 'Suivre'}</button></div>` : '';
   return `<div class="pgbar ${light ? 'light' : ''}" style="background:${o.hc};color:${tc}"><button class="gb" data-act="pg-back" aria-label="Retour">${svg('back')}</button><b class="pgt" aria-hidden="true">${esc(o.name)}</b>${right}</div><header class="pghd ${light ? 'light' : ''}" style="background:${o.hc};color:${tc}">
   <div class="pgid"><span class="pgtile" style="background:${o.tile};color:${isLight(o.tile) ? '#111' : '#fff'}">${logo(o.logo, o.abbr, 'pt')}</span><div style="min-width:0"><h1>${esc(o.name)}</h1><p>${o.sub}</p></div></div>${o.stats.length ? `<div class="pgstats">${o.stats.map(([v, l]) => `<span><b>${esc(v)}</b><small>${esc(l)}</small></span>`).join('')}</div>` : ''}</header>
   <nav class="tabs scroll" aria-label="Sections">${o.tabs.map(([k, l]) => `<button data-act="pg-tab" data-k="${k}" class="${p.tab === k ? 'on' : ''}" aria-pressed="${p.tab === k}">${l}</button>`).join('')}</nav>`;
@@ -1709,7 +1757,7 @@ function teamPage(p) {
   const recLab = L.sport === 'soccer' ? 'V-N-D' : L.sport === 'hockey' && parts === 3 ? 'V-D-P' : parts === 3 ? 'V-D-N' : 'V-D';
   const stats = [pos ? [ordFr(+pos[1]), 'au classement'] : null, rec ? [rec, recLab] : null, (L.sport === 'soccer' || L.sport === 'hockey') && pts ? [pts, 'points'] : null].filter(Boolean);
   let h = pgHeader(p, { hc, tile: (T && T.col) || '#ffffff', logo: lgo, abbr, name, sub: `<button class="pglink" data-act="page-league" data-k="${p.lk}">${esc(L.name)}</button> · ${esc(SPORT_FR[L.sport])}`, stats,
-    followable: !!T, fol: T && S.fav.includes('C:' + p.ck), folLab: 'Suivi', spo: T && S.spoiler[p.ck],
+    followable: !!(T || info || sd.name), spoOk: !!(T && S.fav.includes('C:' + p.ck)), fol: T && S.fav.includes('C:' + p.ck), folLab: 'Suivi', spo: T && S.spoiler[p.ck],
     tabs: [['res', 'Aperçu'], ['matchs', 'Matchs'], ['table', 'Classement'], ['squad', 'Effectif'], ['news', 'Actus']] });
   let b = '';
   if (!d) b = pgSkel();
@@ -1732,11 +1780,10 @@ function leaguePage(p) {
   else if (p.tab === 'table') b = standHTML(p.lk, '');
   else if (p.tab === 'news') b = newsFor('league', p.lk).slice(0, 40).map(n => rowN(n)).join('');
   else {
-    const s = D.stand[p.lk]; if (!s) b = pgSkel();
-    else { const seen = new Set(); const ts = []; s.groups.forEach(g => g.entries.forEach(x => { const t = x.team; if (t && !seen.has(String(t.id))) { seen.add(String(t.id)); ts.push(t); } }));
-      ts.sort((a, c) => (a.displayName || '').localeCompare(c.displayName || '', 'fr'));
-      if (ts.length) b = `<div class="tgrid">${ts.map(t => { const ck = catClub(p.lk, t.id); const col = ck ? TEAMS[ck].col : 'var(--s2)'; const lgo = t.logos && t.logos[0] && t.logos[0].href;
-        return `<button data-act="page-team" data-lk="${p.lk}" data-id="${esc(t.id)}" data-n="${esc(t.displayName || '')}" data-abbr="${esc(t.abbreviation || '')}" data-logo="${esc(lgo || '')}"><span class="t" style="background:${col};color:${ck && isLight(col) ? '#111' : '#fff'}">${logo(lgo, t.abbreviation)}</span><span class="n">${esc(t.displayName || '')}</span></button>`; }).join('')}</div>`; }
+    const lt = D.lteams[p.lk];
+    if (!lt) b = pgSkel();
+    else if (lt.length) b = `<p class="ob-none" style="margin:16px 0 4px">Touche + pour suivre un club. Il rejoint ton rail et tes actus.</p>` + lt.map(r0 => { const on = S.fav.includes('C:' + r0.key); const col = r0.e.col || 'var(--s2)';
+      return `<div class="lrow"><button class="go" data-act="page-team" data-lk="${p.lk}" data-id="${esc(r0.e.espn)}" data-n="${esc(r0.e.name)}" data-abbr="${esc(r0.e.abbr)}" data-logo="${esc(r0.e.logo)}"><span class="t" style="background:${col};color:${isLight(col) ? '#111' : '#fff'}">${logo(r0.e.logo, r0.e.abbr)}</span><span style="min-width:0"><b>${esc(r0.e.name)}</b>${on ? '<small>Dans tes favoris</small>' : ''}</span></button><button class="ib ${on ? 'on' : ''}" data-act="lg-tog" data-key="${esc(r0.key)}" aria-pressed="${on}" aria-label="${on ? 'Ne plus suivre ' : 'Suivre '}${esc(r0.e.name)}">${svg(on ? 'Officiel' : 'plus')}</button></div>`; }).join('');
   }
   return h + `<div class="pgbody">${b || pgEmpty()}</div>`;
 }
@@ -1924,7 +1971,17 @@ document.addEventListener('click', e => {
     case 'pg-tab': { const p = pgTop(); if (!p) break; p.tab = k; p.placed = false; renderPage(); if (k !== 'matchs') $('#page').scrollTop = 0; break; }
     case 'pg-day': { const p = pgTop(); if (!p) break; p.day = +t.dataset.o; renderPage(); loadDay(ymd(dayOf(p.day))).then(() => { if (pgTop() === p) renderPage(); }); break; }
     case 'pg-retry': { const p = pgTop(); if (!p) break; delete D.team[p.lk + ':' + p.id]; delete D.stand[p.lk]; delete D.sea[p.lk]; p.placed = false; renderPage(); pgLoad(p).then(() => { if (pgTop() === p) renderPage(); }); break; }
-    case 'pg-follow': { const p = pgTop(); if (!p) break; const id = p.kind === 'team' ? 'C:' + p.ck : 'L:' + p.lk; if (S.fav.includes(id)) { if (S.fav.length <= 1) { toast('Garde au moins un suivi'); break; } setFav(S.fav.filter(x => x !== id)); toast('Suivi retiré'); } else { setFav(S.fav.concat(id)); toast('Ajouté à tes favoris'); syncNews(); } renderView(UI.view); renderPage(); break; }
+    case 'pg-follow': { const p = pgTop(); if (!p) break;
+      if (p.kind === 'team' && !p.ck) { const d0 = D.team[p.lk + ':' + p.id]; const src = (d0 && d0.info) || { id: p.id, displayName: p.seed.name, abbreviation: p.seed.abbr, logos: p.seed.logo ? [{ href: p.seed.logo }] : [] }; const r0 = teamEntry(p.lk, src); addXTeam(r0.key, r0.e); p.ck = r0.key; }
+      const id = p.kind === 'team' ? 'C:' + p.ck : 'L:' + p.lk;
+      if (S.fav.includes(id)) { if (S.fav.length <= 1) { toast('Garde au moins un suivi'); break; } setFav(S.fav.filter(x => x !== id)); if (p.kind === 'team') dropXTeam(p.ck); toast('Suivi retiré'); }
+      else { if (p.kind === 'team' && TEAMS[p.ck] && TEAMS[p.ck].x) S.xteams[p.ck] = TEAMS[p.ck]; setFav(S.fav.concat(id)); toast('Ajouté à tes favoris'); syncNews(); }
+      renderView(UI.view); renderPage(); break; }
+    case 'lg-tog': { const p = pgTop(); const r0 = ((p && D.lteams[p.lk]) || []).find(x => x.key === t.dataset.key); if (!r0) break; const id = 'C:' + r0.key;
+      if (S.fav.includes(id)) { if (S.fav.length <= 1) { toast('Garde au moins un suivi'); break; } setFav(S.fav.filter(x => x !== id)); dropXTeam(r0.key); toast(`${r0.e.name} retiré`); }
+      else { addXTeam(r0.key, r0.e); setFav(S.fav.concat(id)); toast(`${r0.e.name} ajouté`); syncNews(); }
+      renderView(UI.view); renderPage(); break; }
+    case 'sheet-lg': closeSheet(); openLeague(k, 'teams'); break;
     case 'pg-spo': { const p = pgTop(); if (!p) break; const sk = p.kind === 'team' ? p.ck : p.lk; S.spoiler[sk] = !S.spoiler[sk]; save(); renderView(UI.view); renderPage(); break; }
     case 'filter-clear': UI.filter = null; renderHome(); break;
     case 'day': changeDay(+t.dataset.o); break;
@@ -1946,7 +2003,7 @@ document.addEventListener('click', e => {
     case 'read-all': D.news.forEach(n => { S.read[n.id] = S.read[n.id] || now(); }); save(); renderNews(); toast('Tout est marqué comme lu'); break;
     case 'expand': UI.expand[k] = !UI.expand[k]; renderNews(); break;
     case 'mv': { const i = +t.dataset.i, j = i + (+t.dataset.d); if (j < 0 || j >= S.fav.length) break; setFav(moveIn(S.fav, i, j)); renderMe(); break; }
-    case 'rm': { const kind = t.dataset.kind; if (S.fav.length <= 1) { toast('Garde au moins un suivi'); break; } setFav(S.fav.filter(x => x !== (kind === 'club' ? 'C:' : 'L:') + k)); if (UI.filter && UI.filter.k === k) UI.filter = null; if (UI.pf && UI.pf.k === k) UI.pf = null; save(); renderMe(); toast('Suivi retiré'); break; }
+    case 'rm': { const kind = t.dataset.kind; if (S.fav.length <= 1) { toast('Garde au moins un suivi'); break; } setFav(S.fav.filter(x => x !== (kind === 'club' ? 'C:' : 'L:') + k)); if (kind === 'club') dropXTeam(k); if (UI.filter && UI.filter.k === k) UI.filter = null; if (UI.pf && UI.pf.k === k) UI.pf = null; save(); renderMe(); toast('Suivi retiré'); break; }
     case 'sheet': openSheet(t.dataset.kind); break;
     case 'sheet-close': closeSheet(); break;
     case 'add': { const kind = t.dataset.kind; setFav(S.fav.concat((kind === 'club' ? 'C:' : 'L:') + k)); closeSheet(); renderAll(); toast(`${(kind === 'club' ? TEAMS[k] : LEAGUES[k]).name} ajouté`); syncNews(); break; }
