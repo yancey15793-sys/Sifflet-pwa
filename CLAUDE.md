@@ -1,4 +1,4 @@
-# SIFFLET — fichier de passation (CLAUDE.md)
+# FANSIGHT — fichier de passation (CLAUDE.md)
 
 État au 17 décembre 2026. À lire en entier avant toute modification. Les règles de design sont dans `DESIGN.md`.
 
@@ -6,8 +6,11 @@
 
 App mobile de scores en direct et d'actualités sportives, multisport, dans l'esprit de FotMob, theScore et The Athletic. L'utilisateur choisit ses sports, ses clubs et ses ligues.
 
-- **Noms successifs :** Sport4, puis COURTSIDE, puis **SIFFLET** (nom définitif). « Bordo » a été essayé puis refusé. Gradin, Vigie, Dossard, Tribun, Pulso, Élan et Fervo sont écartés car déjà pris ou trop proches de noms existants.
-- **Avant le lancement :** vérifier que la marque SIFFLET est libre (INPI, EUIPO). Seuls les stores d'apps ont été vérifiés.
+- **Noms successifs :** Sport4, puis COURTSIDE, puis SIFFLET (version 0.2), puis **FanSight** (depuis le 17 décembre 2026, version 0.3). Graphie : « FanSight » dans les textes, « FANSIGHT » en Anton (titre et splash). Le nom joue sur « fan » et « insight ».
+  - Écartés avant SIFFLET : Bordo (refusé), Gradin, Vigie, Dossard, Tribun, Pulso, Élan, Fervo.
+  - Écartés avant FanSight (déjà pris ou trop proches) : Lucarne, Clameur, Lanbi, Rebond, Kout, Zèbre, Volée, Grinta, Tifoz, Skora, Stadio, Kop, Tempo, Virage (média de supporters du PSG, appli, radio), Stadix (appli sortie le 4 décembre 2026), Skorix, Kopix, Golvo, Olabox, et les variantes en « sight » Courtsight, Pitchsight, Goalsight, Playsight, Matchsight, Scoresight, Sightline.
+  - Méthode de vérification d'un nom : App Store (API iTunes Search), Play Store et DNS, en plus d'une recherche web, qui ne suffit pas.
+- **Avant le lancement :** vérifier que la marque FANSIGHT est libre (TMview ou data.inpi.fr, classes 9 et 41) ; la recherche automatique est bloquée sur ces deux sites. Stores vérifiés : libre. Domaines : fansight.com et fansight.app sont déjà enregistrés, fansight.fr semblait libre.
 - **Auteur :** Yancey, designer UX/produit et développeur front-end solo, en Guadeloupe (UTC−4). Il teste surtout sur iPhone (Safari iOS), aussi sur iPad.
 - **Hébergement :** GitHub Pages, comme Carnet et Briefeed. En ligne depuis le 17 décembre 2026.
 
@@ -16,9 +19,9 @@ App mobile de scores en direct et d'actualités sportives, multisport, dans l'es
 - **Canevas Claude Design (maquettes validées) :** https://claude.ai/code/artifact/e8aa18c3-820c-406e-9bf4-507acfe88478
 - **Feuille de calcul de la partie 1 (audit, stratégie, architecture) :** artifact `b55065f8-a864-41a6-9371-41585554fc3c`. Elle porte encore le nom COURTSIDE.
 - **Canevas Claude Design des premiers pas (validé) :** https://claude.ai/code/artifact/7976374b-9ee7-4e3d-8136-7f8c11f25452
-- **Dépôt :** https://github.com/yancey15793-sys/Sifflet-pwa (public, branche `main`, racine).
+- **Dépôt :** https://github.com/yancey15793-sys/Sifflet-pwa (public, branche `main`, racine). À renommer en `fansight-pwa` en même temps que l'arrivée du manifeste ; l'adresse deviendra alors https://yancey15793-sys.github.io/fansight-pwa/ (GitHub Pages ne redirige pas l'ancienne).
 - **App en ligne :** https://yancey15793-sys.github.io/sifflet-pwa/
-- **App :** `index.html` à la racine du dépôt, un seul fichier en vanilla JS (version 0.2). Pour une mise à jour : Add file › Upload files avec le même nom, puis Commit changes.
+- **App :** `index.html` à la racine du dépôt, en vanilla JS (version 0.3), avec trois compagnons depuis la version 0.3 : `sw.js` (service worker), `manifest.webmanifest` et le dossier `icons/` (`apple-touch-icon.png` en 180 px, `icon-192.png`, `icon-512.png`, `icon-maskable-192.png`, `icon-maskable-512.png`). Pour une mise à jour : Add file › Upload files avec les mêmes noms (on peut glisser le dossier `icons/` entier), puis Commit changes.
 
 ## 2. Mode de travail (à respecter)
 
@@ -62,7 +65,9 @@ App mobile de scores en direct et d'actualités sportives, multisport, dans l'es
 - **Logos :** sur le canevas, ce sont des emplacements d'image, jamais redessinés. Dans l'app, ils viennent des logos ESPN, avec le sigle en repli.
 - **Données fictives :** jamais de vrais noms de joueurs dans les données fictives du canevas (noms inventés). Aucune photo de vrai joueur insérée.
 - **Règle de la mission :** ne jamais présenter des données fictives comme du direct. Sans API, la démo est clairement étiquetée (badge « Démo »).
-- **Démarrage :** splash à l'ouverture, façon The Athletic mais avec notre propre identité (le sifflet se dessine, puis le mot SIFFLET).
+- **Démarrage :** splash à l'ouverture, façon The Athletic mais avec notre propre identité : le monogramme F en Anton monte, puis les lettres de FANSIGHT, le trait citron et la signature (option B, validée le 17 décembre 2026 ; l'ancien sifflet dessiné est retiré).
+- **Icône d'app :** le F en Anton blanc sur noir, avec un trait citron dessous (option B, voir `DESIGN.md`).
+- **Clés de stockage :** elles gardent le préfixe `sifflet.` (`sifflet.v1`, `sifflet.news`, `sifflet.proxy`, `sifflet.lteams`) pour que les suivis des utilisateurs survivent au renommage. Ne pas les renommer. Le `localStorage` est lié à l'origine (`yancey15793-sys.github.io`), pas au chemin : renommer le dépôt ne fait rien perdre.
 - **Premiers pas :** affichés une seule fois, sous le splash, au premier lancement. Trois écrans, au tutoiement et en sombre :
   - **Intro « Choisis tes terrains » :** dérivée de la page claire « Premiers pas » fournie par Yancey, passée au design system. La F1 est écartée pour l'instant.
   - **« Suis tes clubs et tes ligues » :** principes de sélection inspirés de Bleacher Report (barre de progression, Passer, recherche, onglets par sport, Pour toi avec chevrons, sections Ligue et Clubs, bac des choix en bas). Rien de leur marque, de leurs textes ni de leurs visuels n'est repris. Le bac est numéroté : l'ordre des choix devient l'ordre dans l'app.
@@ -131,6 +136,7 @@ Le fichier unique est assemblé à partir de quatre blocs JS, dans cet ordre.
 - **`loadDay(ymd)`** : appelle `https://site.api.espn.com/apis/site/v2/sports/{sport}/{lg}/scoreboard?dates=AAAAMMJJ` pour les 7 ligues et normalise chaque match avec `normGame()`.
   - Le cache dure 30 s pour le jour même et 10 min pour les autres jours.
   - Si toutes les requêtes du jour échouent, l'app passe sur `demoGames()` avec le drapeau `demo`.
+  - Une ligue qui échoue garde ses derniers matchs connus (`ko[]` : ligues en échec, `lAt{}` : heure des dernières données par ligue). Le jour est alors gardé 30 s seulement, et `dayRetry()` refait jusqu'à 3 essais espacés de 20 s. `staleLine()` affiche sur l'accueil une ligne grise (« NBA : mis à jour il y a 4 min. ») pour les ligues en échec qui ont des matchs à montrer.
 - **Forme d'un match :**
   `{id, lk, sport, date, state:'pre'|'in'|'post', stName, short, clock, period, home, away, venue, details[], tv}`
   - `home` et `away` : `{id, name, short, abbr, logo, score, winner, rec, lines[], lead{points,rebounds,assists}}`.
@@ -169,7 +175,15 @@ Le fichier unique est assemblé à partir de quatre blocs JS, dans cet ordre.
 - **Calendrier de ligue :** `seaInit(lk)` lit `leagues[0].calendar` du tableau des scores ESPN : une liste de dates en football, NBA, MLB et NHL, ou de semaines avec `entries` en NFL (chargées avec `seasontype` et `week`). Sans calendrier, il prend 14 jours de part et d'autre d'aujourd'hui. `D.sea[lk]` garde les créneaux, l'index de la prochaine journée (`nx`) et la fenêtre chargée (`lo`, `hi`). `seaLoad()` charge les créneaux manquants, 4 à la fois, et un `IntersectionObserver` sur `#sea-top` et `#sea-bot` élargit la fenêtre de 6 créneaux (`SEA_STEP`) en gardant la position de lecture. ESPN ne donne pas de numéro de journée : en football, les journées sont reconstituées (un nouveau groupe commence dès qu'une équipe rejoue ou après 5 jours sans match), puis numérotées à partir du nombre médian de matchs joués au classement. Le numéro peut donc être décalé d'une journée en cas de match reporté.
 - **Historique :** `pgHist(lk)` charge les classements des trois saisons précédentes (`standings?season=AAAA`, cache `D.standY`).
 - **Coque d'app :** chaque vue commence par `<div class="vfix"><div class="vin">…</div></div><div class="vspace"></div>`. `.vfix` est en `position: fixed`, et `fixLayout(vue)` donne à `.vspace` la hauteur de l'en-tête déplié, mesurée sans transition (classe `nomo`). La classe `cmp` sur `body` (posée au-delà de 56 px de défilement, retirée sous 8 px) compacte l'en-tête, qui étant fixe ne décale pas le contenu. `--fixh` sert à caler la colonne latérale. Sur `#page`, la classe `cmp` (au-delà de 110 px) fait apparaître le nom dans `.pgbar`. `homeSide()` n'est rendu que si `WIDE` (768 px et plus) est vrai, et le passage d'un format à l'autre relance `renderAll()`. Le glisser du bord (`edgeSwipe`) n'est actif qu'en mode installé (`STANDALONE`), pour ne pas doubler le retour de Safari.
-- **Catalogue dynamique :** `loadLeagueTeams(lk)` lit `teams?limit=200` d'une ligue (délai de 12 s). La liste est gardée en mémoire (`D.lteams`) et sur l'appareil pendant 7 jours (`localStorage['sifflet.lteams']`, en version allégée). Un échec n'est jamais mémorisé comme une liste vide : il est noté dans `D.lteamsErr`, un bouton « Réessayer » s'affiche pendant une minute, et la dernière liste connue sert de repli et transforme chaque club avec `teamEntry()`. Un club du catalogue garde sa clé (`liv`). Les autres prennent une clé stable `x` + sport + id ESPN (`xso367` pour Tottenham, `xba11` pour Indiana), la même quelle que soit la ligue d'où on l'ajoute. Sa ligue d'origine vient de `defaultLeague` quand ESPN la donne. La tuile prend la couleur principale ESPN, `m` et `kw` reprennent le nom complet et le surnom. `XT` garde les entrées vues pendant la session ; `addXTeam` et `dropXTeam` les ajoutent ou les retirent de `TEAMS` et `S.xteams`.
+- **CORS d'ESPN (vérifié le 17 décembre 2026) :** `teams` (liste des clubs d'une ligue) et `teams/{id}` (fiche d'un club) n'envoient pas d'en-tête CORS : depuis le navigateur, ils ne passent que par les proxies. Tout le reste (scoreboard, summary, standings, schedule, roster, news) passe en direct. ESPN refuse aussi l'agent « HeadlessChrome » : pour les tests Playwright, servir les réponses par `curl` (voir les tests de la session du 17 décembre).
+- **Catalogue dynamique (depuis le 17 décembre 2026) :** la liste des clubs d'une ligue vient d'abord du classement (`standTeams`, appel direct, complet). `ltCompose()` la fusionne par id ESPN avec la liste `teams?limit=200` (via proxy, `ltRichFetch`, au plus un essai toutes les 2 min), qui n'apporte que la couleur et `defaultLeague`. Un club venu du seul classement est marqué `thin` (tuile en Surface haute). `ltPaint()` lui donne la couleur trouvée dans les matchs déjà chargés, et `teamEntry()` le complète sur place dès que la liste ESPN arrive, y compris s'il est déjà suivi (`S.xteams`). Au démarrage, les clubs suivis encore `thin` relancent leur ligue. `pgStand()` ne garde plus un classement en échec que 30 s. Un créneau du calendrier de ligue en échec est réessayé une fois, puis laissé non chargé (plus mémorisé comme vide). La page club reprend `team` du calendrier quand `teams/{id}` ne répond pas.
+- **Catalogue dynamique, détails :** `loadLeagueTeams(lk)` attend le classement, puis lit `teams?limit=200` d'une ligue (délai de 12 s) si sa copie locale a plus de 7 jours. La liste est gardée en mémoire (`D.lteams`) et sur l'appareil pendant 7 jours (`localStorage['sifflet.lteams']`, en version allégée). Un échec n'est jamais mémorisé comme une liste vide : il est noté dans `D.lteamsErr`, un bouton « Réessayer » s'affiche pendant une minute, et la dernière liste connue sert de repli et transforme chaque club avec `teamEntry()`. Un club du catalogue garde sa clé (`liv`). Les autres prennent une clé stable `x` + sport + id ESPN (`xso367` pour Tottenham, `xba11` pour Indiana), la même quelle que soit la ligue d'où on l'ajoute. Sa ligue d'origine vient de `defaultLeague` quand ESPN la donne. La tuile prend la couleur principale ESPN, `m` et `kw` reprennent le nom complet et le surnom. `XT` garde les entrées vues pendant la session ; `addXTeam` et `dropXTeam` les ajoutent ou les retirent de `TEAMS` et `S.xteams`.
+- **Manifeste (depuis la version 0.3) :** nom « FANSIGHT », libellé « FanSight », `display: standalone`, aucune orientation imposée (pour l'iPad), `background_color` `#000` (le noir du splash), `theme_color` `#090a0c` (comme la balise `theme-color`, validé le 17 décembre 2026). `start_url`, `scope` et `id` valent `./`, pour que l'app suive le dépôt quand il sera renommé.
+- **Service worker (`sw.js`, depuis la version 0.3) :** enregistré au démarrage seulement en http(s), donc jamais en `file://`. Trois caches :
+  - `fs-shell-0.3.0` : l'app. Réseau d'abord avec 2,5 s de délai, sinon la copie gardée. Le numéro de version est dans le nom : en changer à chaque envoi de `sw.js` qui modifie la liste des fichiers ; les anciennes coques sont supprimées à l'activation.
+  - `fs-espn-v1` : les réponses de `site.api.espn.com`, sauf `/news`. Réseau d'abord avec 5 s de délai, sinon la dernière réponse gardée (150 au plus). Une réponse servie depuis le cache porte l'en-tête `x-fs-cache` (heure de la réponse, en ms). `fetchT()` la note dans `SWAT[url]`, et `loadDay()` traite alors la ligue comme en échec (`ko`), avec `lAt` à cette heure : la ligne grise affiche « mis à jour il y a 3 h ». Les autres appels (classement, calendrier, centre de match) reçoivent la copie sans mention.
+  - `fs-static-v1` : logos `a.espncdn.com`, Google Fonts et jsdelivr (lecteur). Copie gardée d'abord, 400 fichiers au plus. Le service worker les recharge en mode CORS (ces serveurs envoient `Access-Control-Allow-Origin: *`) pour ne garder aucune réponse opaque.
+  - Les actus et les proxies ne passent pas par le service worker : l'app a déjà son cache d'actus.
 - **Couches et retour iOS :** `UI.layers` empile `match`, `reader` et `page`, et chaque ouverture prend un `z-index` croissant (`layerOpen`, `layerClose`). Le retour iOS et Échap ferment la couche du dessus.
 - **Rangement au doigt :** un moteur commun (`dragStart`, `dragEnd`, objet `DRAG`) déplace les éléments marqués `data-fi` par translation, puis appelle un rappel avec les rangs de départ et d'arrivée (`moveIn`). Il sert à l'horizontale pour le rail et à la verticale pour les poignées `data-drag` (`me` pour Mon espace, `ob` pour les premiers pas). L'appui long sur le rail dure 450 ms et s'annule si le doigt bouge de plus de 8 px. Pendant un glisser, `touchmove` est bloqué pour qu'iOS ne fasse pas défiler la page, et le clic qui suit est ignoré (`UI.noClick`). `UI.railEdit` garde le rail en mode rangement.
 - **Premiers pas :** objet `OB` (`step`, `tab`, `q`, `sel`, `spo`, `fromMe`), rendu dans `#onb` par `obRender()` ; `obUpdate()` redessine la liste et le bac sans toucher au champ de recherche. `obFinish(true)` enregistre `S.clubs`, `S.leagues` et `S.spoiler` dans l'ordre du bac, puis synchronise les actus. Les actions passent par `data-act="ob-…"`.
@@ -217,12 +231,12 @@ Les fichiers sources sont `src/shell.html`, `src/style.css`, `src/a_core.js`, `s
 - **Onglet Équipes :** en NFL, MLB et NHL, les libellés des statistiques restent ceux d'ESPN, en anglais, sauf ceux déjà traduits.
 - **Classement :** format variable selon la ligue. À contrôler en NHL et en MLB, où l'app affiche V, D et % au lieu des points.
 - **Adresses RSS :** celles de L'Équipe, de RMC Sport, de BBC Sport et du Guardian restent à confirmer dans Mon espace (point vert ou « Ne répond pas »).
-- **Marque :** vérifier SIFFLET auprès de l'INPI et de l'EUIPO avant tout lancement public.
+- **Marque :** vérifier FANSIGHT auprès de l'INPI et de l'EUIPO avant tout lancement public.
 
 ### Recommandations, par ordre de priorité
 
-1. **Manifeste PWA et icône d'écran d'accueil :** nom, couleurs et icône SIFFLET, au lieu de la capture de page actuelle.
-2. **Service worker :** ouverture hors ligne avec le dernier état connu, et cache des logos.
+1. **Manifeste PWA et icône d'écran d'accueil :** fait en version 0.3.
+2. **Service worker :** fait en version 0.3 (ouverture hors ligne avec le dernier état connu, cache des logos). Reste l'écran « Hors ligne » au premier lancement sans réseau, validé et en prototype (`proto/hors-ligne.html`).
 3. **Pages équipe :** calendrier, résultats et actus d'un club, en partant du rail.
 4. **Calendrier du mois et recherche dans Actus.**
 5. **Vraies notifications :** elles demandent un serveur, car iOS n'envoie des notifications web qu'aux PWA installées, via un service de push.

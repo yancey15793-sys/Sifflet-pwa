@@ -1,4 +1,4 @@
-# SIFFLET — Design system v2 (DESIGN.md)
+# FANSIGHT — Design system v2 (DESIGN.md)
 
 Ce design system reprend les principes de Nike en version sombre : la photo porte l'écran, le blanc porte l'information, et une surface grise sert de scène. Il n'y a ni ombre ni décor. Toute la couleur vient des photos ; le rouge et le citron sont des signaux, jamais un décor.
 
@@ -8,7 +8,7 @@ Ce design system reprend les principes de Nike en version sombre : la photo port
 
 | Rôle | Valeur | Usage |
 |---|---|---|
-| Fond | `#090a0c` | Fond de l'app, partout (splash en `#000`) |
+| Fond | `#090a0c` | Fond de l'app, partout (splash en `#000`). C'est aussi la couleur de thème (balise `theme-color` et manifeste) |
 | Surface | `#1b1c1e` | Champs, boutons secondaires, encarts, emplacements d'image |
 | Surface haute | `#2a2b2e` | Sigles d'équipe, interrupteurs éteints, barres vides |
 | Filet | `rgba(255,255,255,.14)` | Séparateurs de lignes, contours |
@@ -41,7 +41,7 @@ Le vert `#8fd694` sert uniquement au point « source à jour » dans Mon espace.
 
 ## Noms
 
-Un nom de club ou de ligue n'est jamais coupé par « … ». S'il est trop long pour sa place, il passe à la ligne, avec un interligne de 1,25 à 1,3. Dans le rail, le nom est centré sous la tuile, sur 72 px de large, et peut tenir sur deux lignes.
+Un nom de club ou de ligue n'est jamais coupé par « … », ni au milieu d'un mot (pas de `overflow-wrap: break-word` sur les noms de clubs). S'il est trop long pour sa place, il passe à la ligne, avec un interligne de 1,25 à 1,3. Dans le rail, le nom est centré sous la tuile, sur 72 px de large, et peut tenir sur deux lignes.
 
 ## Formes et espacement
 
@@ -77,7 +77,7 @@ Un nom de club ou de ligue n'est jamais coupé par « … ». S'il est trop long
   - Colonne de statut séparée par un filet : heure, minute en rouge, « Fin » ou « Final ».
   - L'équipe perdante passe en gris.
   - En basket, l'équipe à l'extérieur est en premier.
-- **Ligne compacte (Tous les matchs) :** grille `52px | 1fr | 84px | 1fr` (statut, domicile aligné à droite, score, extérieur).
+- **Ligne compacte (Tous les matchs, depuis le 17 décembre 2026) :** grille `1fr | auto | 1fr`, chaque côté au moins aussi large que son mot le plus long (`minmax(min-content, 1fr)`). Premier club aligné à droite contre son logo, centre, second club. Au centre : l'heure avant le match (15 px, semi-gras, gris clair), sinon le score (19 px) avec le statut dessous en 12 px (rouge pendant le direct, gris après). Sous 360 px de large : noms en 14 px, logos de 18 px, espacements de 6 px.
 - **Accordéon des compétitions :** une seule ouverte à la fois. Chaque compétition affiche son logo, son nom et son nombre de matchs, en précisant combien sont en direct.
 - **Mode sans spoiler :** le score est remplacé par « Score masqué » et une pilule « Révéler ». La ligne de métadonnées affiche « SANS SPOILER » avec un œil barré.
 - **Onglets texte (Actus) :** 17 px en 600, gris ; actif en blanc avec un soulignement citron de 2 px. Un point blanc signale les non-lues.
@@ -123,9 +123,15 @@ Uniquement en SVG au trait (épaisseur 1,8, extrémités arrondies). Aucun emoji
 ## Splash
 
 - **Décor :** fond noir.
-- **Sifflet :** dessiné au trait blanc de 3, en 0,7 s.
-- **Mot SIFFLET :** en Anton 54 px (espacement 0,06em), les lettres montent l'une après l'autre (décalage de 60 ms).
+- **Monogramme :** un F en Anton 96 px, blanc, qui monte en fondu (0,55 s, départ à 50 ms). Il remplace le sifflet dessiné au trait de l'ancienne identité SIFFLET.
+- **Mot FANSIGHT :** en Anton 54 px (espacement 0,06em), les huit lettres montent l'une après l'autre (décalage de 60 ms, de 0,30 s à 0,72 s).
 - **Trait citron :** 72 × 3 px, il s'allonge à 1 s.
 - **Signature :** « Scores · Actus · Direct » en capitales grises.
 - **Sortie :** fondu avec un léger zoom.
 - **Timing :** 1,7 s au minimum. Un toucher le passe. Version courte si l'utilisateur a réduit les animations.
+
+## Icône d'app
+
+- **Dessin :** le F en Anton, blanc, centré sur fond noir `#000`, avec un trait citron dessous. C'est l'option B, validée le 17 décembre 2026.
+- **Proportions, pour une icône de côté T :** F haut de 0,56 T, remonté de 0,03 T ; trait citron de 0,18 T de large et de 0,028 T d'épaisseur (2 px au minimum), à 0,07 T sous le F.
+- **Formats :** dans `icons/` : 180 px pour Apple (`apple-touch-icon.png`, iOS arrondit lui-même les coins), 192 et 512 px pour le manifeste, plus deux versions « maskable » (192 et 512 px) où tout est réduit à 80 % pour tenir dans le cercle de sécurité d'Android. Elles sont dessinées avec la vraie police Anton, sans transparence.
