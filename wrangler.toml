@@ -5,3 +5,7 @@ name = "fansight-pwa"
 main = "worker.js"
 compatibility_date = "2025-09-01"
 workers_dev = true
+
+# Bloc demandé par « wrangler preview », que Cloudflare lance pour chaque
+# branche autre que main (aperçus des demandes de fusion). Il peut rester vide.
+[previews]
