@@ -17,7 +17,7 @@ Ce design system reprend les principes de Nike en version sombre : la photo port
 | Pierre | `#b8b9bc` | Texte secondaire |
 | Gris | `#8e8e92` | Métadonnées, légendes, équipe perdante |
 | Direct | `#ff5a52` | Le direct, et rien d'autre |
-| Citron | `#d9ff63` | Rare : jour d'aujourd'hui, onglet actif (soulignement), icône de navigation active, trait du splash, barre de progression des premiers pas |
+| Citron | `#d9ff63` | Rare : jour d'aujourd'hui, onglet actif (soulignement), icône de navigation active, trait du splash, barre de progression des premiers pas, badge « PROCHAINE » du calendrier de ligue |
 | Carton | `#f2c94c` | Carton jaune |
 
 Le vert `#8fd694` sert uniquement au point « source à jour » dans Mon espace.
@@ -102,6 +102,8 @@ Un nom de club ou de ligue n'est jamais coupé par « … ». S'il est trop long
   - Classement : grille `28px | 1fr | 36px | 44px | 40px`, logo de 22 px. Le club de la page et les clubs suivis sont sur fond Surface, et la dernière colonne est en gras.
   - Calendrier : grille `64px | 1fr | auto` (date, affiche, score ou heure). Une défaite est en gris, le direct en rouge.
   - Effectif : numéro en Anton 18 px gris, nom en 15 px 600, âge en légende.
+  - Aperçu du club : chiffres de la saison sur une grille de 3 colonnes (valeur en Anton 24 px, libellé en 12 px gris, filets entre les rangées). Historique et fiche en lignes `84px | 1fr | auto` (saison ou intitulé en gris, valeur en 600).
+  - Calendrier de ligue : en-tête de journée collant sous les onglets, titre en 17 px 600, dates en 12 px gris, badge citron « PROCHAINE » (22 px de haut) sur la journée qui arrive. Sous-titres de jour en surtitre, puis les lignes de match complètes (buteurs, meilleurs marqueurs, bilans). Pendant un chargement, un petit indicateur rotatif s'affiche en haut ou en bas.
 - **Écran vide :** seulement quand tout l'écran est vide. Un titre de 20 px, une phrase grise et une pilule blanche. Une ligne sans contenu est masquée sans message.
 
 ## Logos
