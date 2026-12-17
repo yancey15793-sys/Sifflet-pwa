@@ -1,0 +1,7 @@
+# Proxy CORS de FanSight (Cloudflare Worker).
+# Le Worker est relié à ce dépôt : chaque envoi sur main le redéploie.
+# Seul worker.js est publié, jamais les fichiers de l'app.
+name = "fansight-pwa"
+main = "worker.js"
+compatibility_date = "2025-09-01"
+workers_dev = true
