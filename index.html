@@ -466,6 +466,77 @@ nav.main button.on{color:#fff;font-weight:600}nav.main button.on svg{stroke:var(
 .ob-note{margin:18px 0 0;display:flex;gap:10px;font-size:13px;line-height:1.45;color:var(--mu)}
 .ob-note svg{flex:none;width:16px;height:16px;margin-top:2px}
 
+/* ---------- coque d'application : en-têtes fixes, compactage, grand écran ---------- */
+body{min-height:100dvh}
+#app{min-height:100dvh}
+#match,#page,#reader{overscroll-behavior:contain}
+.vfix{position:fixed;top:0;left:0;right:0;z-index:20;background:var(--bg);box-shadow:inset 0 -1px 0 transparent;transition:box-shadow .2s}
+body.cmp .vfix{box-shadow:inset 0 -1px 0 var(--line2)}
+.vin{max-width:520px;margin:0 auto}
+.vfix .days,.vfix .tabs{position:static}
+.vfix .top{transition:height .22s var(--ease),padding .22s var(--ease)}
+.vfix .brand h1{transition:font-size .22s var(--ease)}
+.vfix .ib{transition:width .22s var(--ease),height .22s var(--ease)}
+.vfix .rail{transition:padding .22s var(--ease)}
+.vfix .rail button{transition:width .22s var(--ease),gap .22s var(--ease)}
+.vfix .rail .ring,.vfix .rail .lg.rt,.vfix .rail .add{transition:width .22s var(--ease),height .22s var(--ease),border-radius .22s var(--ease)}
+.vfix .rail .lb{max-height:40px;transition:opacity .16s,max-height .22s var(--ease)}
+.vfix .days button{transition:min-height .22s var(--ease)}
+.vfix .syncline{max-height:32px;overflow:hidden;transition:max-height .22s var(--ease),opacity .16s,padding .22s var(--ease)}
+body.cmp .vfix .top{height:calc(52px + var(--safe-t));padding-top:calc(6px + var(--safe-t))}
+body.cmp .vfix .brand h1{font-size:22px}
+body.cmp .vfix .ib{width:36px;height:36px}
+body.cmp .vfix .rail{padding-top:4px;padding-bottom:8px}
+body.cmp .vfix .rail button{width:44px;gap:0}
+body.cmp .vfix .rail .ring,body.cmp .vfix .rail .lg.rt,body.cmp .vfix .rail .add{width:36px;height:36px;border-radius:11px}
+body.cmp .vfix .rail .lb,body.cmp .vfix .rail .u{opacity:0;max-height:0;overflow:hidden}
+body.cmp .vfix .rail .badge{display:none}
+body.cmp .vfix .rail-hint{display:none}
+body.cmp .vfix .days button{min-height:48px}
+body.cmp .vfix .syncline{max-height:0;opacity:0;padding-top:0}
+body.nomo .vfix,body.nomo .vfix *{transition:none!important}
+.hside{display:none}
+/* pages : barre collante avec le nom qui apparaît au défilement */
+.pgbar{position:sticky;top:0;z-index:7;display:flex;align-items:center;gap:10px;padding:calc(6px + var(--safe-t)) 20px 6px;min-height:calc(56px + var(--safe-t));box-sizing:border-box}
+.pgbar .pgt{flex:1;min-width:0;font-family:var(--an);font-weight:400;font-size:20px;line-height:1.1;letter-spacing:.03em;text-transform:uppercase;opacity:0;transform:translateY(6px);transition:opacity .2s,transform .2s}
+#page.cmp .pgbar .pgt{opacity:1;transform:none}
+.pgbar .gb{width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.28);color:inherit;display:flex;align-items:center;justify-content:center;flex:none}
+.pgbar.light .gb{background:rgba(0,0,0,.12)}
+.pgbar .gb.on{background:#fff;color:#111}
+.pgbar .pgfollow{flex:none}
+.pgbar.light .pgfollow{background:#111;color:#fff}
+.pgbar .pgfollow.off,.pgbar.light .pgfollow.off{background:rgba(0,0,0,.28);color:inherit}
+#page .pghd{padding:2px 20px 22px}
+#page .pgid{margin-top:4px}
+#page .tabs{top:calc(56px + var(--safe-t))}
+/* centre de match : en-tête et onglets collants */
+#match .mhead{position:sticky;top:0;z-index:6;background:var(--bg)}
+#match .mtabs{position:sticky;top:calc(64px + var(--safe-t));z-index:5;background:var(--bg);padding-top:10px;padding-bottom:10px;margin-top:12px}
+/* journées en blocs */
+.jblk{margin-top:14px;background:var(--s1);border-radius:24px;padding:0 16px 2px}
+.jblk.nx{box-shadow:inset 0 0 0 1px rgba(255,255,255,.45)}
+.jblk .jhead{background:var(--s1);border-radius:24px 24px 0 0;padding:18px 0 10px}
+#page .jblk .jhead{top:calc(104px + var(--safe-t))}
+.jblk .mrow:last-child{border-bottom:0}
+.jblk .dsub:first-of-type{padding-top:12px}
+/* iPad et grand écran : navigation à gauche, deux colonnes sur l'accueil */
+@media (min-width:768px){
+  #app{max-width:none;padding:0 0 0 96px}
+  .view{max-width:760px;margin:0 auto}
+  #v-home{max-width:1120px}
+  .vfix{left:96px}
+  .vin{max-width:760px}
+  #v-home .vin{max-width:1120px}
+  .hgrid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:8px;align-items:start}
+  .hside{display:block;position:sticky;top:var(--fixh,0px);max-height:calc(100dvh - var(--fixh,0px));overflow-y:auto;overscroll-behavior:contain;border-left:1px solid var(--line2);padding-bottom:28px}
+  nav.main{top:0;bottom:0;right:auto;width:96px;padding:calc(20px + var(--safe-t)) 0 calc(16px + var(--safe-b));box-shadow:inset -1px 0 0 var(--line)}
+  nav.main .in{max-width:none;margin:0;grid-template-columns:1fr;grid-auto-rows:76px;gap:4px}
+  nav.main button{justify-content:center;padding:8px 0}
+  #match,#page,#reader{left:96px}
+  #match .wrap,#page .wrap{max-width:760px}
+  #reader .wrap{max-width:720px}
+  .toast{bottom:calc(28px + var(--safe-b));left:calc(50% + 48px)}
+}
 </style>
 </head>
 <body>
@@ -1079,9 +1150,9 @@ function renderHome() {
   const mine = games.filter(g => isMine(g) && passQ(g) && passF(g));
   const others = games.filter(g => !isMine(g) && passQ(g) && passF(g) && !(f && f.kind === 'club'));
   const sports = UI.sport === 'all' ? others : others.filter(g => g.sport === UI.sport);
-  let h = `<header class="top"><div class="brand"><h1>Sifflet</h1>${demo ? '<span class="pill">Démo</span>' : ''}</div><div class="row-actions"><button class="ib ${UI.searchOn ? 'on' : ''}" data-act="search" aria-label="Rechercher" aria-pressed="${UI.searchOn}">${svg('search')}</button><button class="ib" data-act="cal" aria-label="Choisir une date">${svg('cal')}</button></div></header>`;
+  let h = `<div class="vfix"><div class="vin"><header class="top"><div class="brand"><h1>Sifflet</h1>${demo ? '<span class="pill">Démo</span>' : ''}</div><div class="row-actions"><button class="ib ${UI.searchOn ? 'on' : ''}" data-act="search" aria-label="Rechercher" aria-pressed="${UI.searchOn}">${svg('search')}</button><button class="ib" data-act="cal" aria-label="Choisir une date">${svg('cal')}</button></div></header>`;
   if (UI.searchOn) h += `<label class="search">${svg('search')}<span class="sr">Rechercher une équipe ou une compétition</span><input id="q" type="search" placeholder="Équipe ou compétition" value="${esc(UI.query)}" autocomplete="off"></label>`;
-  h += followsRail(today ? today.games : []) + daysStrip();
+  h += followsRail(today ? today.games : []) + daysStrip() + `</div></div><div class="vspace"></div><div class="hgrid"><div class="hmain">`;
   if (f) { const X = f.kind === 'club' ? TEAMS[f.k] : LEAGUES[f.k]; h += `<div class="fbar"><span>Filtré sur ${esc(X.name)}</span><button class="btn s" data-act="filter-clear">Tout voir</button></div>`; }
   if (demo) h += `<div class="note">${svg('info')}<span>ESPN ne répond pas pour le moment : ces scores sont des données de démonstration.</span></div>`;
   if (!day) h += `<div class="sec">${'<div class="skel"></div>'.repeat(6)}</div>`;
@@ -1111,10 +1182,48 @@ function renderHome() {
       return `<div class="acc ${isO ? 'open' : ''}"><button data-act="acc" data-k="${k}" aria-expanded="${isO}">${logo(L.logo, L.abbr)}<span><span class="t">${esc(L.name)}</span><span class="c">${lv ? '<span class="dot" style="color:var(--red)"></span>' : ''}${gs.length} match${gs.length > 1 ? 's' : ''} · ${lv ? lv + ' en direct' : up ? up + ' à venir' : 'terminés'}</span></span><svg class="chev ar" viewBox="0 0 24 24">${I.down}</svg></button><div class="body">${gs.map((g, i) => crow(g, false)).join('')}<button class="more" data-act="page-league" data-k="${k}"><span>Page ${esc(L.name)}</span><svg class="chev" viewBox="0 0 24 24">${I.chev}</svg></button></div></div>`; }).join('')}</div></div>`;
   }
   if (day && !mine.length && !others.length) h += `<div class="empty"><b>Aucun match ${f || q ? 'pour ce filtre' : 'ce jour-là'}</b><span>${f || q ? 'Élargis la recherche ou retire le filtre.' : 'Ni tes suivis ni les compétitions suivies ne jouent. Choisis un autre jour.'}</span><button class="btn" data-act="reset-home">Revenir à aujourd’hui</button></div>`;
-  h += `<div style="height:28px"></div>`;
-  $('#v-home').innerHTML = h;
+  h += `<div style="height:28px"></div></div>${homeSide()}</div>`;
+  $('#v-home').innerHTML = h; fixLayout($('#v-home'));
   const qi = $('#q'); if (qi && UI.searchOn && document.activeElement !== qi && UI._focusQ) { qi.focus(); UI._focusQ = false; qi.setSelectionRange(qi.value.length, qi.value.length); }
 }
+
+/* ---------- coque d'application ---------- */
+const WIDE = window.matchMedia ? matchMedia('(min-width: 768px)') : { matches: false };
+function fixLayout(v) {
+  const fx = v && v.querySelector('.vfix'), sp = v && v.querySelector('.vspace'); if (!fx || !sp || !v.classList.contains('on')) return;
+  const b = document.body; const c = b.classList.contains('cmp'); b.classList.add('nomo'); if (c) b.classList.remove('cmp');
+  const hg = fx.offsetHeight; if (c) b.classList.add('cmp'); void fx.offsetHeight; b.classList.remove('nomo');
+  sp.style.height = hg + 'px'; b.style.setProperty('--fixh', hg + 'px');
+}
+let cmpRaf = 0;
+window.addEventListener('scroll', () => { if (cmpRaf) return; cmpRaf = requestAnimationFrame(() => { cmpRaf = 0; const y = window.scrollY, b = document.body;
+  if (!b.classList.contains('cmp') && y > 56) b.classList.add('cmp'); else if (b.classList.contains('cmp') && y < 8) b.classList.remove('cmp'); }); }, { passive: true });
+let rsT = 0; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(() => fixLayout($('#v-' + UI.view)), 120); });
+if (WIDE.addEventListener) WIDE.addEventListener('change', () => { renderAll(); });
+function homeSide() {
+  if (!WIDE.matches) return '';
+  const seen = new Set(), items = [];
+  S.fav.forEach(id => newsFor(id[0] === 'C' ? 'club' : 'league', id.slice(2)).forEach(n => { if (!seen.has(n.id)) { seen.add(n.id); items.push(n); } }));
+  items.sort((a, b) => (b.date || 0) - (a.date || 0));
+  const list = items.slice(0, 12);
+  return `<aside class="hside" aria-label="Actus de tes suivis"><div style="padding:36px 20px 0"><span class="eyebrow">Tes suivis</span><h2 class="h2">Dernières actus</h2></div><div style="padding:8px 20px 0">${list.length ? list.map(n => rowN(n, { withLogo: 'thumb' })).join('') : '<p class="ob-none">Les actus arrivent dès que les sources répondent.</p>'}</div><div style="padding:0 20px"><button class="more" data-act="go" data-v="news"><span>Toutes les actus</span><svg class="chev" viewBox="0 0 24 24">${I.chev}</svg></button></div></aside>`;
+}
+const STANDALONE = !!(navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches));
+(function edgeSwipe() {
+  if (!STANDALONE) return;
+  let sw = null;
+  document.addEventListener('touchstart', e => { const t = e.touches[0]; if (e.touches.length !== 1 || t.clientX > 24 || DRAG) return; const top = UI.layers[UI.layers.length - 1]; if (!top) return;
+    sw = { el: top === 'page' ? $('#page') : top === 'match' ? $('#match') : $('#reader'), top, x0: t.clientX, y0: t.clientY, dx: 0, t0: now(), on: false }; }, { passive: true });
+  document.addEventListener('touchmove', e => { if (!sw) return; const t = e.touches[0]; const dx = t.clientX - sw.x0, dy = t.clientY - sw.y0;
+    if (!sw.on) { if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { sw = null; return; } if (dx < 10) return; sw.on = true; sw.el.style.transition = 'none'; }
+    e.preventDefault(); sw.dx = Math.max(0, dx); sw.el.style.transform = `translateX(${sw.dx}px)`; }, { passive: false });
+  const end = () => { if (!sw) return; const s = sw; sw = null; if (!s.on) return; const w = s.el.offsetWidth || 1; const v = s.dx / Math.max(1, now() - s.t0);
+    s.el.style.transition = 'transform .22s var(--ease)';
+    if (s.dx > w * 0.33 || v > 0.6) { s.el.style.transform = `translateX(${w}px)`;
+      setTimeout(() => { s.el.style.transition = 'none'; s.el.style.transform = ''; if (s.top === 'page') pgBack(); else if (s.top === 'match') closeMatch(); else closeReader(); requestAnimationFrame(() => requestAnimationFrame(() => { s.el.style.transition = ''; })); }, 220); }
+    else { s.el.style.transform = ''; setTimeout(() => { s.el.style.transition = ''; }, 240); } };
+  document.addEventListener('touchend', end); document.addEventListener('touchcancel', end);
+})();
 
 /* ---------- pilules de suivis (Actus, Découvrir) ---------- */
 function pillsRow() {
@@ -1153,10 +1262,10 @@ function renderNews() {
   const un = list => list.some(n => !S.read[n.id]);
   const ptAll = [].concat(...S.clubs.map(k => newsFor('club', k)));
   const lgAll = [].concat(...S.leagues.map(k => newsFor('league', k)));
-  let h = `<header class="top"><div class="brand"><h1>Actus</h1>${D.newsDemo ? '<span class="pill">Démo</span>' : ''}</div><button class="ib" data-act="sync" aria-label="Synchroniser les sources">${svg('sync')}</button></header>`;
+  let h = `<div class="vfix"><div class="vin"><header class="top"><div class="brand"><h1>Actus</h1>${D.newsDemo ? '<span class="pill">Démo</span>' : ''}</div><button class="ib" data-act="sync" aria-label="Synchroniser les sources">${svg('sync')}</button></header>`;
   const pf = UI.pf;
   h += `<div class="syncline" data-sync>${syncLine()}</div>` + pillsRow();
-  h += `<nav class="tabs" aria-label="Onglets des actus" style="margin-top:10px">${[['pt', 'Pour toi', un(ptAll)], ['rc', 'Récents', un(D.news)], ['lg', 'Ligues', un(lgAll)]].map(([k, l, u]) => `<button data-act="ntab" data-k="${k}" class="${tab === k ? 'on' : ''}" aria-pressed="${tab === k}">${l}${u ? '<span class="ud" aria-label="non lues"></span>' : ''}</button>`).join('')}</nav>`;
+  h += `<nav class="tabs" aria-label="Onglets des actus" style="margin-top:10px">${[['pt', 'Pour toi', un(ptAll)], ['rc', 'Récents', un(D.news)], ['lg', 'Ligues', un(lgAll)]].map(([k, l, u]) => `<button data-act="ntab" data-k="${k}" class="${tab === k ? 'on' : ''}" aria-pressed="${tab === k}">${l}${u ? '<span class="ud" aria-label="non lues"></span>' : ''}</button>`).join('')}</nav></div></div><div class="vspace"></div>`;
   if (tab === 'pt') {
     h += `<div class="intro"><span>Tes clubs, dans l’ordre que tu as choisi</span><button data-act="go" data-v="me">${svg('list')}Réorganiser</button></div>`;
     const blocks = pf ? newsBlock(pf.kind, pf.k) : S.clubs.map(k => newsBlock('club', k)).join('');
@@ -1174,13 +1283,13 @@ function renderNews() {
     h += blocks || `<div class="empty"><b>Pas encore d’actus sur ${pf ? esc(pfName()) : 'tes ligues'}</b><span>Les sources se synchronisent.</span><button class="btn" data-act="sync">Synchroniser</button></div>`;
   }
   h += `<div style="height:28px"></div>`;
-  $('#v-news').innerHTML = h;
+  $('#v-news').innerHTML = h; fixLayout($('#v-news'));
 }
 
 /* ---------- DÉCOUVRIR ---------- */
 function renderDisc() {
   const pool = pfPool(); const st = stories(pool);
-  let h = `<header class="top"><div class="brand"><h1>Découvrir</h1>${D.newsDemo ? '<span class="pill">Démo</span>' : ''}</div></header><div class="syncline" data-sync>${syncLine()}</div>` + pillsRow();
+  let h = `<div class="vfix"><div class="vin"><header class="top"><div class="brand"><h1>Découvrir</h1>${D.newsDemo ? '<span class="pill">Démo</span>' : ''}</div></header><div class="syncline" data-sync>${syncLine()}</div>` + pillsRow() + `<div style="height:12px"></div></div></div><div class="vspace"></div>`;
   const top = st.find(s => s.lead.img) || st[0];
   if (top) {
     const n = top.lead;
@@ -1193,7 +1302,7 @@ function renderDisc() {
   h += SPORT_ORDER.map(sp => rail(sp, SPORT_FR[sp])).join('');
   if (!st.length) h += `<div class="empty"><b>Rien à découvrir pour l’instant</b><span>Les histoires apparaissent dès que les sources sont synchronisées.</span><button class="btn" data-act="sync">Synchroniser</button></div>`;
   h += `<div style="height:28px"></div>`;
-  $('#v-disc').innerHTML = h;
+  $('#v-disc').innerHTML = h; fixLayout($('#v-disc'));
 }
 
 /* ---------- MON ESPACE ---------- */
@@ -1205,7 +1314,7 @@ function favRows() {
 const sw = (key, on, label, sub, act = 'sw') => `<button class="sw" role="switch" aria-checked="${!!on}" data-act="${act}" data-k="${key}"><span><b>${label}</b>${sub ? `<small>${sub}</small>` : ''}</span><span class="tg" aria-hidden="true"></span></button>`;
 function renderMe() {
   const srcs = allSources();
-  let h = `<header class="top"><div class="brand"><h1>Mon espace</h1></div></header>`;
+  let h = `<div class="vfix"><div class="vin"><header class="top"><div class="brand"><h1>Mon espace</h1></div></header></div></div><div class="vspace"></div>`;
   h += `<section class="prof"><div class="av">${svg('me')}</div><div style="min-width:0"><b>Ton espace</b><small>${S.clubs.length} club${S.clubs.length > 1 ? 's' : ''} · ${S.leagues.length} ligue${S.leagues.length > 1 ? 's' : ''} suivis</small><small style="color:var(--mu)">Tes réglages restent sur cet appareil.</small></div></section>`;
   h += `<section class="sec"><div class="shead"><span class="eyebrow">Dans cet ordre partout</span><h2 class="h2">Mes favoris</h2><p>Glisse la poignée pour mélanger clubs et ligues comme tu veux. Cet ordre range le rail de l’accueil, les pilules, Pour toi et Ligues. Sur l’accueil, un appui long sur une tuile permet aussi de ranger.</p></div>${favRows()}<button class="addl" data-act="sheet" data-kind="club"><span>${svg('plus')}</span>Suivre un club</button><button class="addl" data-act="sheet" data-kind="league"><span>${svg('plus')}</span>Suivre une ligue</button></section>`;
   h += `<section class="sec" style="padding-top:28px"><div class="shead"><span class="eyebrow">Pour regarder en différé</span><h2 class="h2">Mode sans spoiler</h2><p>Les scores restent masqués jusqu’à ce que tu les révèles.</p></div>${S.clubs.map(k => sw(k, S.spoiler[k], esc(TEAMS[k].name), '', 'spo')).join('')}${S.leagues.map(k => sw(k, S.spoiler[k], esc(LEAGUES[k].name), 'Toute la ligue, même hors de tes clubs', 'spo')).join('')}</section>`;
@@ -1217,7 +1326,7 @@ function renderMe() {
   h += `<section class="sec" style="padding-top:28px"><div class="shead"><span class="eyebrow">Notifications</span><h2 class="h2">Alertes</h2><p>Préparées ici, elles s’activeront avec la version installée sur l’écran d’accueil.</p></div>${[['kick', 'Coup d’envoi', '15 min avant et au début'], ['goal', 'Buts et paniers décisifs', ''], ['end', 'Fin de match', 'Score final, ou masqué en mode sans spoiler'], ['lineup', 'Compositions', 'Dès qu’elles sont officielles'], ['news', 'Actus importantes', 'Blessures, transferts officiels'], ['night', 'Nuit calme', 'Rien entre 23:00 et 07:00, sauf fin de match']].map(([k, l, s]) => sw(k, S.alerts[k], l, s)).join('')}</section>`;
   h += `<section class="sec" style="padding-top:28px"><div class="shead"><span class="eyebrow">Réglages</span><h2 class="h2">Préférences</h2></div><div class="prefl">Fuseau horaire<span>${esc(Intl.DateTimeFormat().resolvedOptions().timeZone || 'Local')}</span></div><div class="prefl">Format de l’heure<span>24 h</span></div><div class="prefl">Langue<span>Français</span></div><button class="prefl" style="width:100%" data-act="ob-open">Revoir les premiers pas<span>${svg('chev', 'chev')}</span></button><button class="prefl" style="width:100%" data-act="reset">Réinitialiser l’app<span>${svg('chev', 'chev')}</span></button></section>`;
   h += `<section class="note" style="margin-top:28px">${svg('info')}<span><b style="color:#fff;display:block;margin-bottom:4px">D’où viennent les données</b>Scores et calendrier : ESPN, données publiques non officielles. Actus : flux des médias cités, avec lien vers l’article d’origine. Si ESPN ne répond pas, des données de démonstration s’affichent avec le badge Démo.<br><span style="color:var(--mu)">SIFFLET · version 0.2</span></span></section><div style="height:28px"></div>`;
-  $('#v-me').innerHTML = h;
+  $('#v-me').innerHTML = h; fixLayout($('#v-me'));
 }
 function openSheet(kind) {
   const list = kind === 'club' ? Object.keys(TEAMS).filter(k => !S.clubs.includes(k)) : LEAGUE_ORDER.filter(k => !S.leagues.includes(k));
@@ -1490,7 +1599,7 @@ function openTeam(lk, id, seed) { if (!LEAGUES[lk]) return; const ck = catClub(l
 function openLeague(lk) { if (LEAGUES[lk]) pgPush({ kind: 'league', lk, tab: 'matchs', day: 0 }); }
 function pgPush(p) {
   PG.stack.push(p); const el = $('#page'); layerOpen('page', el);
-  el.classList.add('on'); el.setAttribute('aria-hidden', 'false'); el.scrollTop = 0;
+  el.classList.add('on'); el.setAttribute('aria-hidden', 'false'); el.scrollTop = 0; el.classList.remove('cmp');
   history.pushState({ o: 'page' }, ''); renderPage();
   pgLoad(p).then(() => { if (pgTop() === p) renderPage(); });
 }
@@ -1540,7 +1649,7 @@ const standEntry = (lk, id) => { const s = D.stand[lk]; if (!s) return null; for
 function pgHeader(p, o) {
   const light = isLight(o.hc); const tc = light ? '#111' : '#fff';
   const right = o.followable ? `<div style="display:flex;gap:10px"><button class="gb ${o.spo ? 'on' : ''}" data-act="pg-spo" aria-pressed="${!!o.spo}" aria-label="${o.spo ? 'Afficher les scores' : 'Mode sans spoiler'}">${svg('eye')}</button><button class="pgfollow ${o.fol ? '' : 'off'}" data-act="pg-follow" aria-pressed="${!!o.fol}">${svg(o.fol ? 'Officiel' : 'plus')}${o.fol ? o.folLab : 'Suivre'}</button></div>` : '';
-  return `<div class="pgcap" style="background:${o.hc}"></div><header class="pghd ${light ? 'light' : ''}" style="background:${o.hc};color:${tc}"><div class="row"><button class="gb" data-act="pg-back" aria-label="Retour">${svg('back')}</button>${right}</div>
+  return `<div class="pgbar ${light ? 'light' : ''}" style="background:${o.hc};color:${tc}"><button class="gb" data-act="pg-back" aria-label="Retour">${svg('back')}</button><b class="pgt" aria-hidden="true">${esc(o.name)}</b>${right}</div><header class="pghd ${light ? 'light' : ''}" style="background:${o.hc};color:${tc}">
   <div class="pgid"><span class="pgtile" style="background:${o.tile};color:${isLight(o.tile) ? '#111' : '#fff'}">${logo(o.logo, o.abbr, 'pt')}</span><div style="min-width:0"><h1>${esc(o.name)}</h1><p>${o.sub}</p></div></div>${o.stats.length ? `<div class="pgstats">${o.stats.map(([v, l]) => `<span><b>${esc(v)}</b><small>${esc(l)}</small></span>`).join('')}</div>` : ''}</header>
   <nav class="tabs scroll" aria-label="Sections">${o.tabs.map(([k, l]) => `<button data-act="pg-tab" data-k="${k}" class="${p.tab === k ? 'on' : ''}" aria-pressed="${p.tab === k}">${l}</button>`).join('')}</nav>`;
 }
@@ -1724,9 +1833,10 @@ function seaHTML(p) {
   const more = (dir, on) => on ? `<div class="sload" id="sea-${dir}" data-lk="${p.lk}"><span class="spin"></span></div>` : '';
   let h = more('top', s.lo > 0);
   groups.forEach(g => {
-    h += `<div class="jhead" ${g.next ? 'id="sea-next"' : ''}><b>${esc(g.title)}</b><span style="display:flex;align-items:center;gap:8px"><small>${esc(g.sub || '')}</small>${g.next ? '<span class="nx">PROCHAINE</span>' : ''}</span></div>`;
+    h += `<section class="jblk ${g.next ? 'nx' : ''}" ${g.next ? 'id="sea-next"' : ''} aria-label="${esc(g.title)}"><div class="jhead"><b>${esc(g.title)}</b><span style="display:flex;align-items:center;gap:8px"><small>${esc(g.sub || '')}</small>${g.next ? '<span class="nx">PROCHAINE</span>' : ''}</span></div>`;
     let lastDay = '';
     g.games.forEach(x => { const dk = ymd(new Date(x.date)); if (L.sport !== 'basketball' && L.sport !== 'hockey' && L.sport !== 'baseball' && dk !== lastDay) { lastDay = dk; h += `<div class="dsub">${esc(new Date(x.date).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }))}</div>`; } h += mrow(x, { meta: '' }); });
+    h += `</section>`;
   });
   return h + more('bot', s.hi < s.slots.length - 1);
 }
@@ -1735,7 +1845,7 @@ function seaAfterRender(p) {
   if (seaIO) { seaIO.disconnect(); seaIO = null; }
   if (!p || p.kind !== 'league' || p.tab !== 'matchs') return; const s = D.sea[p.lk]; if (!s) return;
   const pg = $('#page');
-  if (!p.placed && $('#sea-next')) { p.placed = true; const tabs = $('#page .tabs'); const el = $('#sea-next'); pg.scrollTop = Math.max(0, el.offsetTop - (tabs ? tabs.offsetHeight : 48) - 8); }
+  if (!p.placed && $('#sea-next')) { p.placed = true; const tabs = $('#page .tabs'), bar = $('#page .pgbar'); const el = $('#sea-next'); pg.scrollTop = Math.max(0, el.offsetTop - (tabs ? tabs.offsetHeight : 48) - (bar ? bar.offsetHeight : 56) - 6); }
   if (!('IntersectionObserver' in window)) return;
   seaIO = new IntersectionObserver(ents => ents.forEach(en => {
     if (!en.isIntersecting || s.busy || !p.placed) return; const top = en.target.id === 'sea-top';
@@ -1745,6 +1855,7 @@ function seaAfterRender(p) {
   ['sea-top', 'sea-bot'].forEach(id => { const el = document.getElementById(id); if (el) seaIO.observe(el); });
 }
 
+$('#page').addEventListener('scroll', e => { const el = e.currentTarget; const c = el.scrollTop > 110; if (c !== el.classList.contains('cmp')) el.classList.toggle('cmp', c); }, { passive: true });
 function renderPage() { const p = pgTop(); if (!p) return; $('#page-in').innerHTML = p.kind === 'team' ? teamPage(p) : leaguePage(p); seaAfterRender(p); }
 
 /* =========================================================

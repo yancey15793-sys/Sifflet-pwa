@@ -104,6 +104,10 @@ Un nom de club ou de ligue n'est jamais coupé par « … ». S'il est trop long
   - Effectif : numéro en Anton 18 px gris, nom en 15 px 600, âge en légende.
   - Aperçu du club : chiffres de la saison sur une grille de 3 colonnes (valeur en Anton 24 px, libellé en 12 px gris, filets entre les rangées). Historique et fiche en lignes `84px | 1fr | auto` (saison ou intitulé en gris, valeur en 600).
   - Calendrier de ligue : en-tête de journée collant sous les onglets, titre en 17 px 600, dates en 12 px gris, badge citron « PROCHAINE » (22 px de haut) sur la journée qui arrive. Sous-titres de jour en surtitre, puis les lignes de match complètes (buteurs, meilleurs marqueurs, bilans). Pendant un chargement, un petit indicateur rotatif s'affiche en haut ou en bas.
+- **En-têtes fixes :** fond plein `#090a0c`, sans transparence ni flou. Un filet doux apparaît dessous au défilement. En mode compact : barre de titre de 52 px, titre de vue en Anton 22 px, boutons icône de 36 px, tuiles du rail de 36 px (rayon 11) sans nom, barre des jours de 48 px. Les transitions durent 0,22 s.
+- **Barre de page (club, ligue) :** 56 px plus la zone de la barre d'état, sur la couleur de l'en-tête. Le nom en Anton 20 px apparaît en fondu au défilement.
+- **Journées d'une ligue :** chaque journée est un bloc Surface (rayon 24, marges internes de 16 px, 14 px entre deux blocs). L'en-tête du bloc reste collé sous les onglets. La prochaine journée a un contour blanc de 1 px à 45 % et le badge citron « PROCHAINE ».
+- **Grand écran (768 px et plus) :** navigation verticale de 96 px à gauche, avec un filet à droite, et des entrées de 76 px de haut. L'Accueil est sur deux colonnes (`1fr | 340px`), la colonne d'actus étant séparée par un filet doux et collée sous l'en-tête. Les autres vues font 760 px de large.
 - **Écran vide :** seulement quand tout l'écran est vide. Un titre de 20 px, une phrase grise et une pilule blanche. Une ligne sans contenu est masquée sans message.
 
 ## Logos
