@@ -743,7 +743,7 @@ function ago(ms) {
 
 /* ---------- réseau : direct, puis notre proxy Cloudflare, puis la cascade de proxies gratuits ---------- */
 /* Adresse du Worker Cloudflare (worker.js), sans « / » final. Vide : on passe directement aux proxies gratuits. */
-const OWN_PROXY = '';
+const OWN_PROXY = 'https://fansight-pwa.yancey15793.workers.dev';
 const PROXIES = [
   u => 'https://corsproxy.io/?url=' + encodeURIComponent(u),
   u => 'https://api.allorigins.win/raw?url=' + encodeURIComponent(u),
