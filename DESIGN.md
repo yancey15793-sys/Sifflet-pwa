@@ -1,0 +1,110 @@
+# SIFFLET — Design system v2 (DESIGN.md)
+
+Ce design system reprend les principes de Nike en version sombre : la photo porte l'écran, le blanc porte l'information, et une surface grise sert de scène. Il n'y a ni ombre ni décor. Toute la couleur vient des photos ; le rouge et le citron sont des signaux, jamais un décor.
+
+**Seule exception :** la couleur des clubs et des ligues, en fond des tuiles du rail de l'accueil, et nulle part ailleurs (champ `col` du catalogue).
+
+## Couleurs
+
+| Rôle | Valeur | Usage |
+|---|---|---|
+| Fond | `#090a0c` | Fond de l'app, partout (splash en `#000`) |
+| Surface | `#1b1c1e` | Champs, boutons secondaires, encarts, emplacements d'image |
+| Surface haute | `#2a2b2e` | Sigles d'équipe, interrupteurs éteints, barres vides |
+| Filet | `rgba(255,255,255,.14)` | Séparateurs de lignes, contours |
+| Filet doux | `rgba(255,255,255,.07)` | Ligne sous les barres collantes |
+| Blanc | `#ffffff` | Titres, scores, bouton principal |
+| Pierre | `#b8b9bc` | Texte secondaire |
+| Gris | `#8e8e92` | Métadonnées, légendes, équipe perdante |
+| Direct | `#ff5a52` | Le direct, et rien d'autre |
+| Citron | `#d9ff63` | Rare : jour d'aujourd'hui, onglet actif (soulignement), icône de navigation active, trait du splash, barre de progression des premiers pas |
+| Carton | `#f2c94c` | Carton jaune |
+
+Le vert `#8fd694` sert uniquement au point « source à jour » dans Mon espace.
+
+## Typographie
+
+- **Anton** : affiches et scores uniquement. Titre d'affiche 72 px (interligne 0,9, en capitales), score du centre de match 84 à 88 px, titres de vue 30 à 34 px en capitales, numéros de liste 18 à 24 px.
+- **Inter** : toute l'interface.
+
+  | Rôle | Taille et graisse |
+  |---|---|
+  | Titre de section | 24 px, 600, interligne 1,2, approche −0,02em |
+  | Titre de ligne | 16 px, 600 |
+  | Score de ligne | 19 à 20 px, 700, chiffres tabulaires |
+  | Texte | 15 à 16 px, 400, interligne 1,45 à 1,5 |
+  | Légende | 13 à 14 px, 500 |
+  | Petite légende | 12 px (jamais moins de 11 px) |
+  | Surtitre | 12 px, 600, en capitales, espacement 0,08em, gris |
+
+- **Newsreader** : titres d'articles et corps du lecteur (titre 32 px en 600, corps 20 px avec un interligne de 1,6). Jamais Anton pour un titre d'article.
+
+## Formes et espacement
+
+- **Rayons :**
+  - 0 pour les affiches, les photos, les sections et les lignes ;
+  - 18 px pour les sigles carrés et les grands logos (64 px) ;
+  - 24 px pour les champs, encarts et feuilles ;
+  - 30 px pour toutes les pilules (boutons et filtres) ;
+  - rond pour les boutons icône et les points.
+- **Profondeur :** aucune ombre portée. La profondeur vient du filet de 1 px et des photos.
+- **Grille de 8 px :** 2, 4, 8, 12, 18, 24, 30, et 48 entre sections. Marges latérales de 20 px. Largeur de l'app plafonnée à 520 px.
+
+## Composants
+
+- **Boutons :**
+  - Une seule pilule blanche par écran (hauteur 48 px, padding 0 28 px, 16 px en 600, texte `#111`).
+  - Pilule secondaire en Surface. Petit bouton de 36 px.
+  - Bouton icône rond de 44 px, en Surface ; inversé en blanc quand il est actif.
+- **Filtres (chips) :** hauteur 40 px, contour en filet. Le filtre actif est inversé, blanc avec texte noir.
+- **Pilules d'état :** 24 px de haut, contour en filet, texte Pierre (Démo, Suivi, FR ou EN). Le direct s'écrit en rouge avec un point.
+- **Rail des suivis (Accueil) :** des tuiles carrées de 64 px (rayon 18), espacées de 10 px, sur la couleur du club ou de la ligue. Le logo occupe 70 % de la tuile et le nom est en 12 px dessous.
+  - Couleur : la couleur principale ESPN du club, ou sa couleur secondaire quand le logo disparaît sur son propre fond (Liverpool, Chelsea, Chiefs, Spurs, Yankees, Dodgers, Maple Leafs). Sur une tuile claire, le sigle de repli passe en `#111`.
+  - Direct : anneau rouge extérieur de 2 px, séparé de la tuile par 2 px de fond, et badge « DIRECT » en dessous.
+  - Sans spoiler : pastille blanche avec un œil barré, en bas à droite.
+  - Touché : le rail filtre la page et un trait blanc s'affiche sous le nom.
+  - « Suivre » : tuile vide avec un contour en filet et un +.
+- **Pilules de suivis (Actus, Découvrir) :** une rangée qui défile, avec une pilule « Tout » (icône grille), un séparateur de 1 × 24 px, puis une pilule par suivi. Chaque pilule fait 40 px de haut et a un rayon de 30 ; elle contient un logo rond de 24 px et le nom en 14 px 600, sur Surface. La pilule active est inversée en blanc. Aucune couleur de club dans les pilules.
+- **Barre des jours :** collante, 7 jours. Le jour actif est en blanc avec son libellé en citron et un trait citron de 2 px. Un point signale un jour avec un match suivi.
+- **Ligne de match :** grille `1fr | 88px | 16px`.
+  - Métadonnées (direct ou compétition), puis deux lignes d'équipe (logo de 30 px, nom, score), puis une ligne « enjeu » en 13 px Pierre (buteurs, meilleurs marqueurs, bilans).
+  - Colonne de statut séparée par un filet : heure, minute en rouge, « Fin » ou « Final ».
+  - L'équipe perdante passe en gris.
+  - En basket, l'équipe à l'extérieur est en premier.
+- **Ligne compacte (Tous les matchs) :** grille `52px | 1fr | 84px | 1fr` (statut, domicile aligné à droite, score, extérieur).
+- **Accordéon des compétitions :** une seule ouverte à la fois. Chaque compétition affiche son logo, son nom et son nombre de matchs, en précisant combien sont en direct.
+- **Mode sans spoiler :** le score est remplacé par « Score masqué » et une pilule « Révéler ». La ligne de métadonnées affiche « SANS SPOILER » avec un œil barré.
+- **Onglets texte (Actus) :** 17 px en 600, gris ; actif en blanc avec un soulignement citron de 2 px. Un point blanc signale les non-lues.
+- **Actu en grand :** photo en 16:9, puis métadonnées (point non lu, type en capitales avec icône, heure), titre 21 px, source.
+- **Actu en ligne :** titre 16 px (en 600 si non lue, 500 en Pierre si lue), avec en option un logo de 30 px et une vignette carrée de 96 px.
+- **Types d'actu :** Blessure (croix), Résultat (barres), Composition (cercle quadrillé), Transfert (flèches), Officiel (coche). Icônes de 12 px.
+- **Affiche (À la une) :** 440 px de haut, photo avec un dégradé vers le noir à 90 %. Surtitre, titre Anton de 72 px (« EN DIRECT. », « JOUR DE MATCH. », « GAME NIGHT. »), une ligne de contexte et la pilule blanche.
+- **Héros Découvrir :** 520 px de haut, titre Anton de 44 px. « Couvert par N médias » quand l'histoire est reprise par plusieurs sources.
+- **Interrupteur :** 48 × 28 px. Éteint : fond Surface haute, bouton gris. Allumé : fond blanc, bouton `#111`.
+- **Navigation :** 4 entrées (Accueil, Actus, Découvrir, Mon espace) avec des icônes au trait de 1,8. Active : texte blanc et icône citron.
+- **Premiers pas :**
+  - Intro : mosaïque de logos de 64 px (rayon 18) dans un encart Surface (rayon 24), titre Anton de 38 px centré, pilule blanche « Commencer » et lien gris « Plus tard ».
+  - En-tête des étapes : bouton retour rond, barre de progression en deux segments de 44 × 3 px (citron quand l'étape est atteinte, Surface haute sinon), « Passer » à droite. Titre Anton de 34 px en capitales.
+  - Ligne de sélection : logo carré de 52 px (rayon 18), surtitre de 11 px en capitales (ville, ou ligue en football), nom en 17 px 600, bouton rond de 44 px. Le + sur Surface devient une coche sur fond blanc.
+  - Bac des choix : logos de 48 px (rayon 16) avec une pastille blanche numérotée de 20 px, puis la pilule « Continuer ». Sans choix, la pilule passe en Surface et dit « Choisis au moins un suivi ».
+  - Rangement : mêmes lignes que Mon espace, avec un bouton œil barré pour le mode sans spoiler (inversé en blanc quand il est actif).
+- **Écran vide :** seulement quand tout l'écran est vide. Un titre de 20 px, une phrase grise et une pilule blanche. Une ligne sans contenu est masquée sans message.
+
+## Logos
+
+- **Tailles :** 30 px dans les lignes, 58 px dans le rail, 64 px (rayon 18) dans le centre de match. 22 px dans les lignes compactes.
+- **Règles :** le logo vient du fournisseur de données (ESPN) et n'est jamais redessiné. Il est affiché en contain à environ 78 %, sur un rond Surface haute. Repli sur le sigle (3 ou 4 lettres, 700). Un logo n'est jamais seul : il est toujours accompagné du nom.
+
+## Icônes
+
+Uniquement en SVG au trait (épaisseur 1,8, extrémités arrondies). Aucun emoji.
+
+## Splash
+
+- **Décor :** fond noir.
+- **Sifflet :** dessiné au trait blanc de 3, en 0,7 s.
+- **Mot SIFFLET :** en Anton 54 px (espacement 0,06em), les lettres montent l'une après l'autre (décalage de 60 ms).
+- **Trait citron :** 72 × 3 px, il s'allonge à 1 s.
+- **Signature :** « Scores · Actus · Direct » en capitales grises.
+- **Sortie :** fondu avec un léger zoom.
+- **Timing :** 1,7 s au minimum. Un toucher le passe. Version courte si l'utilisateur a réduit les animations.
