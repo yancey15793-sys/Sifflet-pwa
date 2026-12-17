@@ -58,10 +58,10 @@ Le vert `#8fd694` sert uniquement au point « source à jour » dans Mon espace.
   - Bouton icône rond de 44 px, en Surface ; inversé en blanc quand il est actif.
 - **Filtres (chips) :** hauteur 40 px, contour en filet. Le filtre actif est inversé, blanc avec texte noir.
 - **Pilules d'état :** 24 px de haut, contour en filet, texte Pierre (Démo, Suivi, FR ou EN). Le direct s'écrit en rouge avec un point.
-- **Rail des suivis (Accueil) :** des tuiles carrées de 64 px (rayon 18), espacées de 10 px, sur la couleur du club ou de la ligue. Le logo occupe 70 % de la tuile et le nom est en 12 px dessous.
+- **Rail des suivis (Accueil) :** des tuiles carrées de 48 px (rayon 14), dans des colonnes de 64 px espacées de 10 px, sur la couleur du club ou de la ligue. Le logo occupe 70 % de la tuile et le nom est en 12 px dessous.
   - Couleur : la couleur principale ESPN du club, ou sa couleur secondaire quand le logo disparaît sur son propre fond (Liverpool, Chelsea, Chiefs, Spurs, Yankees, Dodgers, Maple Leafs). Sur une tuile claire, le sigle de repli passe en `#111`.
   - Direct : anneau rouge extérieur de 2 px, séparé de la tuile par 2 px de fond, et badge « DIRECT » en dessous.
-  - Sans spoiler : pastille blanche avec un œil barré, en bas à droite.
+  - Sans spoiler : pastille blanche de 20 px avec un œil barré, en bas à droite.
   - Touché : le rail filtre la page et un trait blanc s'affiche sous le nom.
   - « Suivre » : tuile vide avec un contour en filet et un +.
 - **Pilules de suivis (Actus, Découvrir) :** une rangée qui défile, avec une pilule « Tout » (icône grille), un séparateur de 1 × 24 px, puis une pilule par suivi. Chaque pilule fait 40 px de haut et a un rayon de 30 ; elle contient un logo rond de 24 px et le nom en 14 px 600, sur Surface. La pilule active est inversée en blanc. Aucune couleur de club dans les pilules.
@@ -92,7 +92,7 @@ Le vert `#8fd694` sert uniquement au point « source à jour » dans Mon espace.
 
 ## Logos
 
-- **Tailles :** 30 px dans les lignes, 58 px dans le rail, 64 px (rayon 18) dans le centre de match. 22 px dans les lignes compactes.
+- **Tailles :** 30 px dans les lignes, 48 px (tuile) dans le rail, 64 px (rayon 18) dans le centre de match. 22 px dans les lignes compactes.
 - **Règles :** le logo vient du fournisseur de données (ESPN) et n'est jamais redessiné. Il est affiché en contain à environ 78 %, sur un rond Surface haute. Repli sur le sigle (3 ou 4 lettres, 700). Un logo n'est jamais seul : il est toujours accompagné du nom.
 
 ## Icônes
