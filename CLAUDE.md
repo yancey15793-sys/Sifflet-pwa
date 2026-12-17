@@ -68,6 +68,7 @@ App mobile de scores en direct et d'actualités sportives, multisport, dans l'es
   - **« Range tes favoris » :** ordre des clubs et des ligues, et mode sans spoiler par suivi (œil barré).
   - « Plus tard », ou « Passer » sans sélection, gardent les suivis par défaut. « Revoir les premiers pas » dans Mon espace rouvre la sélection avec les suivis actuels.
 - **Rails des suivis :** l'Accueil a des tuiles carrées sur la couleur du club, comme chez B/R. Actus et Découvrir ont des pilules horizontales, comme chez ESPN, qui filtrent la page. La couleur de club est la seule exception au refus des couleurs vives, et elle est limitée au rail de l'accueil.
+- **Ordre libre des favoris (comme theScore) :** clubs et ligues sont mélangés dans un seul ordre, choisi par l'utilisateur. On le range de trois façons : sur le rail de l'accueil (appui long sur une tuile, puis glisser, puis « Terminé »), dans Mon espace (liste unique « Mes favoris » avec poignées et flèches), et à l'étape « Range tes favoris » des premiers pas.
 - **Sens des équipes :** l'équipe à l'extérieur passe en premier dans les quatre sports US (NBA, NFL, MLB, NHL). Le domicile reste en premier en football.
 
 ## 5. Écrans du canevas (fichiers du projet Claude Design)
@@ -105,7 +106,8 @@ Le fichier unique est assemblé à partir de quatre blocs JS, dans cet ordre.
   - ESPN News, en JSON, pour chaque ligue suivie.
   - Le flux BBC du club, pour chaque club suivi qui en a un.
 - **Stockage :** `localStorage['sifflet.v1']`, qui contient l'objet `S` (avec aussi le drapeau `onboarded`) :
-  - `clubs[]` et `leagues[]` (dans l'ordre choisi) ;
+  - `fav[]` : l'ordre libre des favoris, avec des ids `C:liv` ou `L:nba`. C'est la source de vérité, et seul `setFav()` la modifie ;
+  - `clubs[]` et `leagues[]` : déduits de `fav` dans le même ordre relatif, pour le code qui a besoin de séparer clubs et ligues (Pour toi, Ligues, rapprochements). Au chargement, un ancien stockage sans `fav` est converti (clubs puis ligues) ;
   - `alerts{}` et `spoiler{clé:bool}` ;
   - `read{idActu:ts}` ;
   - `off{idSource:bool}` (sources désactivées) ;
@@ -152,6 +154,7 @@ Le fichier unique est assemblé à partir de quatre blocs JS, dans cet ordre.
   - NBA : Résumé (meilleurs joueurs), Équipes, Joueurs, Classement.
 - **Statuts (`gStatus`) :** minute et mi-temps en football ; quart-temps en NBA et NFL (« QT3 », « Prol. ») ; manches en MLB (« Haut 5e », « Bas 7e ») ; périodes en NHL (« 2e pér. », « Pause », « Prol. », « TAB »). Le tableau par période du centre de match suit le même découpage.
 - **Onglets du centre de match :** Joueurs seulement en NBA (colonnes PTS, REB, AST). NFL, MLB et NHL ont Résumé, Équipes et Classement.
+- **Rangement au doigt :** un moteur commun (`dragStart`, `dragEnd`, objet `DRAG`) déplace les éléments marqués `data-fi` par translation, puis appelle un rappel avec les rangs de départ et d'arrivée (`moveIn`). Il sert à l'horizontale pour le rail et à la verticale pour les poignées `data-drag` (`me` pour Mon espace, `ob` pour les premiers pas). L'appui long sur le rail dure 450 ms et s'annule si le doigt bouge de plus de 8 px. Pendant un glisser, `touchmove` est bloqué pour qu'iOS ne fasse pas défiler la page, et le clic qui suit est ignoré (`UI.noClick`). `UI.railEdit` garde le rail en mode rangement.
 - **Premiers pas :** objet `OB` (`step`, `tab`, `q`, `sel`, `spo`, `fromMe`), rendu dans `#onb` par `obRender()` ; `obUpdate()` redessine la liste et le bac sans toucher au champ de recherche. `obFinish(true)` enregistre `S.clubs`, `S.leagues` et `S.spoiler` dans l'ordre du bac, puis synchronise les actus. Les actions passent par `data-act="ob-…"`.
 - **Lecteur :** Readability 0.5.0 et DOMPurify 3.1.6, chargés à la demande depuis jsdelivr. Si l'extraction échoue, il affiche le résumé de l'actu et un bouton vers l'article d'origine.
 - **Événements :** une seule écoute des clics sur le document, avec l'attribut `data-act`.

@@ -64,6 +64,8 @@ Le vert `#8fd694` sert uniquement au point « source à jour » dans Mon espace.
   - Sans spoiler : pastille blanche de 20 px avec un œil barré, en bas à droite.
   - Touché : le rail filtre la page et un trait blanc s'affiche sous le nom.
   - « Suivre » : tuile vide avec un contour en filet et un +.
+  - Ordre libre : clubs et ligues sont mélangés dans l'ordre choisi par l'utilisateur.
+  - Mode rangement : un appui long sur une tuile fait légèrement osciller les tuiles (±2°, coupé si l'utilisateur a réduit les animations). La tuile prise grossit un peu (×1,1) et suit le doigt, et les autres s'écartent. « Suivre » devient une tuile blanche avec une coche, « Terminé », et une ligne d'aide en 12 px gris apparaît sous le rail.
 - **Pilules de suivis (Actus, Découvrir) :** une rangée qui défile, avec une pilule « Tout » (icône grille), un séparateur de 1 × 24 px, puis une pilule par suivi. Chaque pilule fait 40 px de haut et a un rayon de 30 ; elle contient un logo rond de 24 px et le nom en 14 px 600, sur Surface. La pilule active est inversée en blanc. Aucune couleur de club dans les pilules.
 - **Barre des jours :** collante, 7 jours. Le jour actif est en blanc avec son libellé en citron et un trait citron de 2 px. Un point signale un jour avec un match suivi.
 - **Ligne de match :** grille `1fr | 88px | 16px`.
@@ -88,6 +90,7 @@ Le vert `#8fd694` sert uniquement au point « source à jour » dans Mon espace.
   - Ligne de sélection : logo carré de 52 px (rayon 18), surtitre de 11 px en capitales (ville, ou ligue en football), nom en 17 px 600, bouton rond de 44 px. Le + sur Surface devient une coche sur fond blanc.
   - Bac des choix : logos de 48 px (rayon 16) avec une pastille blanche numérotée de 20 px, puis la pilule « Continuer ». Sans choix, la pilule passe en Surface et dit « Choisis au moins un suivi ».
   - Rangement : mêmes lignes que Mon espace, avec un bouton œil barré pour le mode sans spoiler (inversé en blanc quand il est actif).
+- **Liste « Mes favoris » (Mon espace, premiers pas) :** une ligne par favori : logo de 30 px, nom en 16 px 600 avec « Club · ligue » ou « Ligue · sport » en dessous, flèches haut et bas, puis une poignée à trois traits (32 × 44 px) tout à droite. La ligne prise passe sur fond Surface et suit le doigt.
 - **Écran vide :** seulement quand tout l'écran est vide. Un titre de 20 px, une phrase grise et une pilule blanche. Une ligne sans contenu est masquée sans message.
 
 ## Logos
