@@ -4,10 +4,10 @@
      marquée par l'en-tête x-fs-cache (heure de la réponse, en ms) pour la ligne « mis à jour il y a… ».
    - Logos ESPN, polices et bibliothèques du lecteur : copie gardée d'abord, 400 fichiers au plus.
    - Actus et proxies : pas touchés (l'app a déjà son propre cache). */
-const V = '0.3.1';
+const V = '0.3.2';
 const SHELL = 'fs-shell-' + V, ESPN = 'fs-espn-v1', STATIC = 'fs-static-v1';
 // seule l'app est indispensable : une icône absente ne doit pas faire échouer l'installation
-const EXTRA_FILES = ['manifest.webmanifest', 'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png'];
+const EXTRA_FILES = ['manifest.webmanifest', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png'];
 const STATIC_HOSTS = ['a.espncdn.com', 'fonts.googleapis.com', 'fonts.gstatic.com', 'cdn.jsdelivr.net'];
 const MAX = { [ESPN]: 150, [STATIC]: 400 };
 
