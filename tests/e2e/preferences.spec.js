@@ -1,0 +1,53 @@
+import { test, expect, boot, homeReady } from '../support/fixtures.js';
+
+// Depuis le 18 décembre 2026 : les alertes sont annoncées « Bientôt » (interrupteurs inactifs, choix gardés),
+// et le format de l'heure est un vrai choix, 24 h par défaut ou 12 h, appliqué partout.
+const H24 = /^\d\d:\d\d$/, H12 = /^\d{1,2}:\d\d (AM|PM)$/;
+const homeTimes = page => page.evaluate(() => [...document.querySelectorAll('#v-home .mrow .st b')].map(b => b.textContent.trim()).filter(t => /\d:\d\d/.test(t)));
+const meSection = (page, title) => page.locator('#v-me section.sec').filter({ has: page.locator('.h2', { hasText: title }) });
+
+test('alertes « Bientôt » : interrupteurs inactifs, choix gardés', async ({ page }) => {
+  await boot(page);
+  await page.click('#nav [data-act="go"][data-v="me"]');
+  const al = meSection(page, 'Alertes');
+  await expect(al.locator('.h2 .pill')).toHaveText('Bientôt');
+  const sws = al.locator('.sw');
+  await expect(sws).toHaveCount(6);
+  for (let i = 0; i < 6; i++) await expect(sws.nth(i)).toBeDisabled();
+  const before = await page.evaluate(() => ({ ...S.alerts }));
+  await sws.first().click({ force: true });
+  expect(await page.evaluate(() => S.alerts)).toEqual(before);
+  await expect(page.locator('#v-me .prefl', { hasText: 'Langue' })).toHaveCount(0);
+});
+
+test('format de l\'heure : 24 h par défaut, 12 h partout après un toucher, gardé à la relance', async ({ page }) => {
+  await boot(page);
+  await homeReady(page);
+  const t24 = await homeTimes(page);
+  expect(t24.length, 'matchs à venir dans les données figées').toBeGreaterThan(0);
+  t24.forEach(t => expect(t).toMatch(H24));
+
+  await page.click('#nav [data-act="go"][data-v="me"]');
+  const pr = meSection(page, 'Préférences');
+  await expect(pr.locator('.seg .pf.on')).toHaveText('24 h');
+  await pr.locator('[data-act="h12"][data-k="12"]').click();
+  await expect(pr.locator('.seg .pf.on')).toHaveText('12 h');
+  await expect(page.locator('#v-me .sw[data-k="night"] small')).toContainText('11:00 PM et 7:00 AM');
+
+  await page.reload(); await homeReady(page);
+  expect(await page.evaluate(() => S.h12)).toBe(true);
+  const t12 = await homeTimes(page);
+  expect(t12.length).toBe(t24.length);
+  t12.forEach(t => expect(t).toMatch(H12));
+  // centre de match d'un match à venir
+  const id = await page.evaluate(() => D.days[ymd(dayOf(0))].games.find(g => g.state === 'pre').id);
+  await page.evaluate(id => openMatch(id), id);
+  await expect(page.locator('#match .score')).toContainText(/\d{1,2}:\d\d (AM|PM)/);
+
+  // retour en 24 h
+  await page.evaluate(() => closeMatch());
+  await page.click('#nav [data-act="go"][data-v="me"]');
+  await meSection(page, 'Préférences').locator('[data-act="h12"][data-k="24"]').click();
+  await page.click('#nav [data-act="go"][data-v="home"]');
+  (await homeTimes(page)).forEach(t => expect(t).toMatch(H24));
+});

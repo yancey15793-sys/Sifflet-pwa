@@ -431,6 +431,9 @@ img{display:block}
 .srcrow .ok{color:#8fd694}.srcrow .ko{color:var(--red)}.srcrow .wait{color:var(--mu)}
 .prefl{min-height:56px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:16px;font-weight:500}
 .prefl span{font-size:14px;color:var(--tx2)}
+.prefl .seg{display:flex;gap:6px}.prefl .seg .pf{height:32px;padding:0 14px;font-size:13px}
+.sw[disabled]{opacity:.4}.sw[disabled] .tg{transition:none}
+.h2 .soon{vertical-align:middle;margin-left:6px}
 
 /* nav */
 nav.main{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(9,10,12,.97);box-shadow:inset 0 1px 0 var(--line);padding:0 8px calc(8px + var(--safe-b))}
@@ -732,7 +735,7 @@ const pad = n => String(n).padStart(2, '0');
 const ymd = d => d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate());
 const dayOf = off => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + off); return d; };
 const TODAY = () => ymd(new Date());
-const fmtT = ms => new Date(ms).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+const fmtT = ms => new Date(ms).toLocaleTimeString('fr-FR', S.h12 ? { hour: 'numeric', minute: '2-digit', hour12: true } : { hour: '2-digit', minute: '2-digit' });
 const sameDay = (a, b) => ymd(new Date(a)) === ymd(new Date(b));
 function newsTime(ms) {
   if (!ms) return '';
@@ -1465,7 +1468,7 @@ function favRows() {
     const sub = club ? 'Club · ' + LEAGUES[X.l].name : 'Ligue · ' + SPORT_FR[X.sport];
     return `<div class="orow frow" data-fi="${id}">${logo(X.logo, X.abbr)}<button data-act="filter" data-kind="${club ? 'club' : 'league'}" data-k="${k}" style="min-width:0;text-align:left"><b>${esc(X.name)}</b><small>${esc(sub)}</small></button><div class="mv"><button class="mvb" data-act="mv" data-i="${i}" data-d="-1" aria-label="Monter ${esc(X.name)}" ${i === 0 ? 'disabled' : ''}>${svg('up', '')}</button><button class="mvb" data-act="mv" data-i="${i}" data-d="1" aria-label="Descendre ${esc(X.name)}" ${i === S.fav.length - 1 ? 'disabled' : ''}>${svg('down', '')}</button><button class="mvb" data-act="rm" data-kind="${club ? 'club' : 'league'}" data-k="${k}" aria-label="Ne plus suivre ${esc(X.name)}">${svg('x', '')}</button></div><span class="dh" data-drag="me" title="Glisser pour ranger">${svg('grip', '')}</span></div>`; }).join('')}</div>`;
 }
-const sw = (key, on, label, sub, act = 'sw') => `<button class="sw" role="switch" aria-checked="${!!on}" data-act="${act}" data-k="${key}"><span><b>${label}</b>${sub ? `<small>${sub}</small>` : ''}</span><span class="tg" aria-hidden="true"></span></button>`;
+const sw = (key, on, label, sub, act = 'sw', dis = false) => `<button class="sw" role="switch" aria-checked="${!!on}" data-act="${act}" data-k="${key}"${dis ? ' disabled' : ''}><span><b>${label}</b>${sub ? `<small>${sub}</small>` : ''}</span><span class="tg" aria-hidden="true"></span></button>`;
 function renderMe() {
   const srcs = allSources();
   let h = `<div class="vfix"><div class="vin"><header class="top"><div class="brand"><h1>Mon espace</h1></div></header></div></div><div class="vspace"></div>`;
@@ -1477,8 +1480,8 @@ function renderMe() {
     const txt = off ? 'Désactivée' : st.state === 'ok' ? `${st.n} articles · ${ago(st.at)}` : st.state === 'ko' ? 'Ne répond pas' : D.syncing ? 'Synchronisation…' : 'En attente';
     return `<div class="srcrow"><div style="min-width:0"><b><span class="dot ${cls}"></span>${esc(s.name)} · ${esc(s.label)} <span class="pill" style="height:20px;padding:0 8px;font-size:11px">${s.lang}</span></b><small>${txt}</small></div><button class="sw" style="width:auto;min-height:0;border:0;padding:0" role="switch" aria-checked="${!off}" aria-label="Activer ${esc(s.name)} ${esc(s.label)}" data-act="src" data-k="${s.id}"><span class="tg" aria-hidden="true"></span></button></div>`; }).join('');
   h += `<div style="display:flex;gap:10px;padding-top:16px"><button class="btn s" data-act="sync">${svg('sync')}Synchroniser</button><span class="muted" data-sync style="display:flex;align-items:center;gap:8px;font-size:12px">${syncLine()}</span></div></section>`;
-  h += `<section class="sec" style="padding-top:28px"><div class="shead"><span class="eyebrow">Notifications</span><h2 class="h2">Alertes</h2><p>Préparées ici, elles s’activeront avec la version installée sur l’écran d’accueil.</p></div>${[['kick', 'Coup d’envoi', '15 min avant et au début'], ['goal', 'Buts et paniers décisifs', ''], ['end', 'Fin de match', 'Score final, ou masqué en mode sans spoiler'], ['lineup', 'Compositions', 'Dès qu’elles sont officielles'], ['news', 'Actus importantes', 'Blessures, transferts officiels'], ['night', 'Nuit calme', 'Rien entre 23:00 et 07:00, sauf fin de match']].map(([k, l, s]) => sw(k, S.alerts[k], l, s)).join('')}</section>`;
-  h += `<section class="sec" style="padding-top:28px"><div class="shead"><span class="eyebrow">Réglages</span><h2 class="h2">Préférences</h2></div><div class="prefl">Fuseau horaire<span>${esc(Intl.DateTimeFormat().resolvedOptions().timeZone || 'Local')}</span></div><div class="prefl">Format de l’heure<span>24 h</span></div><div class="prefl">Langue<span>Français</span></div><button class="prefl" style="width:100%" data-act="ob-open">Revoir les premiers pas<span>${svg('chev', 'chev')}</span></button><button class="prefl" style="width:100%" data-act="reset">Réinitialiser l’app<span>${svg('chev', 'chev')}</span></button></section>`;
+  h += `<section class="sec" style="padding-top:28px"><div class="shead"><span class="eyebrow">Notifications</span><h2 class="h2">Alertes <span class="pill soon">Bientôt</span></h2><p>Elles arriveront avec les notifications, dans l’app installée sur l’écran d’accueil. Tes choix actuels sont gardés.</p></div>${[['kick', 'Coup d’envoi', '15 min avant et au début'], ['goal', 'Buts et paniers décisifs', ''], ['end', 'Fin de match', 'Score final, ou masqué en mode sans spoiler'], ['lineup', 'Compositions', 'Dès qu’elles sont officielles'], ['news', 'Actus importantes', 'Blessures, transferts officiels'], ['night', 'Nuit calme', `Rien entre ${fmtT(new Date(2026, 0, 1, 23).getTime())} et ${fmtT(new Date(2026, 0, 1, 7).getTime())}, sauf fin de match`]].map(([k, l, s]) => sw(k, S.alerts[k], l, s, 'sw', true)).join('')}</section>`;
+  h += `<section class="sec" style="padding-top:28px"><div class="shead"><span class="eyebrow">Réglages</span><h2 class="h2">Préférences</h2></div><div class="prefl">Fuseau horaire<span>${esc(Intl.DateTimeFormat().resolvedOptions().timeZone || 'Local')}</span></div><div class="prefl">Format de l’heure<span class="seg" role="radiogroup" aria-label="Format de l’heure">${['24', '12'].map(v => { const on = (v === '12') === !!S.h12; return `<button class="pf ${on ? 'on' : ''}" role="radio" aria-checked="${on}" data-act="h12" data-k="${v}">${v} h</button>`; }).join('')}</span></div><button class="prefl" style="width:100%" data-act="ob-open">Revoir les premiers pas<span>${svg('chev', 'chev')}</span></button><button class="prefl" style="width:100%" data-act="reset">Réinitialiser l’app<span>${svg('chev', 'chev')}</span></button></section>`;
   h += `<section class="note" style="margin-top:28px">${svg('info')}<span><b style="color:#fff;display:block;margin-bottom:4px">D’où viennent les données</b>Scores et calendrier : ESPN, données publiques non officielles. Actus : flux des médias cités, avec lien vers l’article d’origine. Si ESPN ne répond pas, des données de démonstration s’affichent avec le badge Démo.<br><span style="color:var(--mu)">FanSight · version 0.3</span></span></section><div style="height:28px"></div>`;
   $('#v-me').innerHTML = h; fixLayout($('#v-me'));
 }
@@ -1639,7 +1642,7 @@ function openReader(id) {
   history.pushState({ o: 'reader' }, '');
   $('#reader-in').innerHTML = `<div class="bar"><button class="ib" data-act="r-close" aria-label="Fermer">${svg('x')}</button><span style="font-size:14px;font-weight:600;color:var(--tx2)">${esc(n.src)}</span>${n.link ? `<a class="ib" href="${esc(n.link)}" target="_blank" rel="noopener noreferrer" aria-label="Ouvrir l’article d’origine">${svg('ext')}</a>` : '<span style="width:44px"></span>'}</div>
   <div class="nmeta" style="margin-top:8px">${typeOf(n) ? `<span class="ty">${svg(typeOf(n))}${typeOf(n)}</span>` : ''}<span class="tm" style="margin-left:0">${newsTime(n.date)}</span></div>
-  <h1>${esc(n.title)}</h1><div class="by">${esc(n.src)}${n.date ? ' · ' + new Date(n.date).toLocaleString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) : ''}</div>
+  <h1>${esc(n.title)}</h1><div class="by">${esc(n.src)}${n.date ? ' · ' + new Date(n.date).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }) + ' à ' + fmtT(n.date) : ''}</div>
   ${n.img ? `<img class="lead" src="${esc(n.img)}" alt="" onerror="this.remove()">` : ''}
   <div class="body" id="r-body"><div class="skel"></div><div class="skel"></div><div class="skel" style="width:70%"></div><div class="skel"></div></div>`;
   if (UI.view !== 'home') renderView(UI.view);
@@ -2137,6 +2140,7 @@ document.addEventListener('click', e => {
     case 'add': { const kind = t.dataset.kind; setFav(S.fav.concat((kind === 'club' ? 'C:' : 'L:') + k)); closeSheet(); renderAll(); toast(`${(kind === 'club' ? TEAMS[k] : LEAGUES[k]).name} ajouté`); syncNews(); break; }
     case 'sw': S.alerts[k] = !S.alerts[k]; save(); renderMe(); break;
     case 'spo': S.spoiler[k] = !S.spoiler[k]; save(); renderMe(); break;
+    case 'h12': S.h12 = k === '12'; save(); renderAll(); break;
     case 'src': S.off[k] = !S.off[k]; save(); renderMe(); break;
     case 'pf': UI.pf = UI.pf && UI.pf.k === k && UI.pf.kind === t.dataset.kind ? null : { kind: t.dataset.kind, k }; renderView(UI.view); window.scrollTo(0, 0); break;
     case 'pf-all': UI.pf = null; renderView(UI.view); break;
