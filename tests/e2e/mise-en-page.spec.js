@@ -51,12 +51,8 @@ for (const width of [320, 390]) {
     // un match terminé de chaque sport à scores longs : NBA (3 chiffres) et NFL (valeurs longues des meilleurs joueurs)
     for (const [lk, off] of [['nba', -1], ['nfl', -4]]) {
       test(`centre de match ${lk.toUpperCase()} : en-tête et meilleurs joueurs à leur place`, async ({ page }) => {
-        // Défaut connu, trouvé par ces tests le 17 décembre 2026 : l'en-tête du centre de match est trop serré.
-        // À 320 px, les scores (même à deux chiffres en NFL) passent sur les logos et les noms touchent le bord ;
-        // à 390 px, les scores NBA à trois chiffres collent aux logos, qui sortent de leur colonne.
-        // test.fail : ces cas doivent échouer tant que l'en-tête n'est pas corrigé. Une fois corrigé, Playwright
-        // signalera qu'ils passent : il faudra alors retirer cette ligne.
-        test.fail(width === 320 || lk === 'nba', 'Défaut connu : en-tête du centre de match trop serré (scores Anton sur les logos)');
+        // En-tête sur deux lignes depuis le 18 décembre 2026 : logos et score en haut, noms et bilans dessous ;
+        // le score réduit seulement quand il ne tient pas (avant, à 320 px, les scores passaient sur les logos).
         await boot(page, { store: { onboarded: true, fav: FAVS, spoiler: {} } }); // scores visibles
         await homeReady(page);
         const id = await page.evaluate(async ([lk, off]) => { const d = await loadDay(ymd(dayOf(off))); const g = d.games.find(g => g.lk === lk && g.state === 'post'); return g && g.id; }, [lk, off]);
@@ -65,15 +61,23 @@ for (const width of [320, 390]) {
         await expect(page.locator('#match .ev.ld').first()).toBeVisible({ timeout: 15000 });
         await page.waitForTimeout(1000); // fin de l'animation d'ouverture
         expect(await page.evaluate(ldCheck), 'meilleurs joueurs : chevauchements').toEqual([]);
-        const head = await page.evaluate(() => {
-          const g = document.querySelector('#match .score .g'); const W = document.querySelector('#match').clientWidth; const bad = [];
-          const kids = [...g.children].map(c => c.getBoundingClientRect());
-          for (let i = 0; i < kids.length; i++) for (let j = i + 1; j < kids.length; j++) if (Math.min(kids[i].right, kids[j].right) - Math.max(kids[i].left, kids[j].left) > 1) bad.push(`blocs ${i} et ${j} se chevauchent`);
-          g.querySelectorAll('.tm').forEach(t => { const b = t.getBoundingClientRect(); [...t.children].forEach(c => { const r = c.getBoundingClientRect(); if (r.left < b.left - 1 || r.right > b.right + 1) bad.push(`« ${c.textContent || 'logo'} » sort de son bloc`); });
-            const sm = t.querySelector('small'); if (sm && sm.getBoundingClientRect().height > parseFloat(getComputedStyle(sm).lineHeight || 16) * 1.5) bad.push(`bilan « ${sm.textContent} » sur deux lignes`); });
-          if (document.querySelector('#match').scrollWidth > W + 1) bad.push('le centre de match déborde en largeur');
+        const headCheck = () => {
+          const g = document.querySelector('#match .score .g'); const M = document.querySelector('#match'); const W = M.clientWidth; const bad = [];
+          const R = e => e.getBoundingClientRect();
+          const top = [...g.children].filter(c => !c.classList.contains('nms')).map(R); // logo, score, logo
+          for (let i = 0; i < top.length; i++) for (let j = i + 1; j < top.length; j++) if (Math.min(top[i].right, top[j].right) - Math.max(top[i].left, top[j].left) > -4) bad.push(`blocs ${i} et ${j} de la première ligne se touchent`);
+          g.querySelectorAll('.tl .lg').forEach(l => { const r = R(l); if (r.left < 16 || r.right > W - 16) bad.push('un logo touche le bord de l\'écran'); });
+          const nm = [...g.querySelectorAll('.nms .nm')]; if (nm.length !== 2) bad.push('noms absents de la seconde ligne');
+          else { const [a, b] = nm.map(R); if (a.right > b.left - 4) bad.push('les deux noms se touchent'); if (a.left < 16 || b.right > W - 16) bad.push('un nom touche le bord de l\'écran'); }
+          nm.forEach(n => { const sm = n.querySelector('small'); if (sm && R(sm).height > parseFloat(getComputedStyle(sm).lineHeight || 16) * 1.5) bad.push(`bilan « ${sm.textContent} » sur deux lignes`); });
+          if (M.scrollWidth > W + 1) bad.push('le centre de match déborde en largeur');
           return bad;
-        });
+        };
+        expect(await page.evaluate(headCheck), 'en-tête du match').toEqual([]);
+        // pire cas : les deux noms ESPN d'un seul mot les plus longs et deux scores à trois chiffres sans « 1 »
+        await page.evaluate(id => { const g = findGame(id); g.away.short = 'Diamondbacks'; g.home.short = 'Timberwolves'; g.away.score = '208'; g.home.score = '209'; g.away.rec = '100-62'; g.home.rec = '99-63'; renderMatch(); }, id);
+        await page.waitForTimeout(300);
+        const head = await page.evaluate(headCheck);
         expect(head, 'en-tête du match').toEqual([]);
       });
     }

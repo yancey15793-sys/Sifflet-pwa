@@ -254,16 +254,21 @@ img{display:block}
 #match .wrap{max-width:520px;margin:0 auto;padding-bottom:calc(40px + var(--safe-b))}
 .mhead{padding:calc(8px + var(--safe-t)) 12px 0;height:calc(64px + var(--safe-t));display:flex;align-items:center;justify-content:space-between}
 .mhead .ct{text-align:center;font-size:15px;font-weight:600}.mhead .ct small{display:block;font-size:12px;font-weight:500;color:var(--mu);margin-top:2px}
-.score{padding:8px 20px 0;text-align:center}
+.score{padding:8px 20px 0;text-align:center;container-type:inline-size}
 .score .stl{display:flex;align-items:center;justify-content:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--red)}
 .score .stl.pre,.score .stl.post{color:var(--tx2)}
-.score .g{margin-top:16px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
-.score .tm{display:flex;flex-direction:column;align-items:center;gap:10px;font-size:15px;font-weight:600;min-width:0}
-.score .tm:disabled{opacity:1;color:inherit}
-.score .tm span{max-width:120px;line-height:1.3;text-align:center;overflow-wrap:normal}
-.score .tm small{font-size:12px;font-weight:500;color:var(--mu)}
-.score .big{font-family:var(--an);font-size:84px;line-height:1;display:flex;align-items:center;gap:10px;font-variant-numeric:tabular-nums}
-.score .big i{font-style:normal;color:var(--s2);font-size:40px}
+.score .g{margin-top:16px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;column-gap:12px;--lw:64px}
+.score .tl{justify-self:start;display:flex}
+.score .tl.b{justify-self:end}
+.score .g .lg.xl{width:var(--lw);height:var(--lw)}
+.score .tl:disabled,.score .nm:disabled{opacity:1;color:inherit;cursor:default}
+.score .nms{grid-column:1 / -1;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-top:10px}
+.score .nm{display:flex;flex-direction:column;gap:4px;max-width:calc(50% - 6px);font-size:15px;font-weight:600;line-height:1.3;text-align:left;align-items:flex-start;overflow-wrap:normal}
+.score .nm.b{text-align:right;align-items:flex-end}
+.score .nm small{font-size:12px;font-weight:500;color:var(--mu)}
+@container (width < 320px){.score .g{--lw:56px}}
+.score .big{font-family:var(--an);font-size:84px;font-size:min(84px,calc((100cqi - 2 * var(--lw) - 48px) / (var(--n) * .5 + .143)));line-height:1;display:flex;align-items:center;gap:10px;font-variant-numeric:tabular-nums}
+.score .big i{font-style:normal;color:var(--s2);font-size:.48em}
 .score .big .lose{color:var(--mu)}
 .score .vsb{font-family:var(--an);font-size:40px;color:var(--mu)}
 .score .sub{margin-top:14px;font-size:12px;color:var(--mu);line-height:1.5}
@@ -1570,6 +1575,10 @@ function standingsHTML(g, j) {
       const tid = e.team && typeof e.team === 'object' && e.team.id;
       return `<tr ${tid ? `data-act="page-team" data-lk="${g.lk}" data-id="${esc(tid)}"` : ''} style="${hl ? 'color:#fff' : 'color:var(--tx2)'};${tid ? 'cursor:pointer' : ''}"><td style="${hl ? 'color:#fff' : ''}">${i + 1}. ${esc(nm)}</td>${soccer ? `<td>${esc(val(e, ['gamesPlayed', 'GP']))}</td><td>${esc(val(e, ['pointDifferential', 'GD']))}</td><td><b>${esc(val(e, ['points', 'P', 'PTS']))}</b></td>` : `<td>${esc(val(e, ['wins', 'W']))}</td><td>${esc(val(e, ['losses', 'L']))}</td><td><b>${esc(val(e, ['winPercent', 'PCT']))}</b></td>`}</tr>`; }).join('')}</tbody></table></div>`; }).join('');
 }
+// en-tête du centre de match : logo ou nom qui ouvre la page du club (désactivé en démo)
+const tmBtn = (g, t, cls, inner) => `<button class="${cls}" ${g.demo ? 'disabled' : `data-act="page-team" data-lk="${g.lk}" data-id="${esc(t.id)}" data-n="${esc(t.name)}" data-abbr="${esc(t.abbr)}" data-logo="${esc(t.logo)}"`} aria-label="Page de ${esc(t.name)}">${inner}</button>`;
+// largeur d'un score en chiffres, pour la taille du score (--n) : un « 1 » en Anton fait les deux tiers d'un autre chiffre
+const scoreW = s => +[...String(s)].reduce((n, c) => n + (c === '1' ? .67 : /\d/.test(c) ? 1 : .5), 0).toFixed(2) || 1;
 function renderMatch() {
   const g = findGame(UI.match); if (!g) return;
   const L = LEAGUES[g.lk]; const hide = masked(g); const s = gStatus(g); const sm = D.summary[g.id]; const j = sm && sm.j;
@@ -1578,10 +1587,10 @@ function renderMatch() {
   const played = g.state !== 'pre' && a.score !== '';
   const la = played && g.state === 'post' && +a.score < +b.score, lb = played && g.state === 'post' && +b.score < +a.score;
   let h = `<div class="mhead"><button class="ib" data-act="m-back" aria-label="Retour">${svg('back')}</button><div class="ct">${g.demo ? esc(L.name) : `<button data-act="page-league" data-k="${g.lk}" style="font-weight:600">${esc(L.name)}</button>`}<small>${g.demo ? '<span class="pill" style="height:20px">Démo</span>' : esc(awayFirst(g) ? 'Saison régulière' : (g.venue || ''))}</small></div><span style="width:44px"></span></div>`;
-  h += `<section class="score"><div class="stl ${g.state}">${stl}</div><div class="g"><button class="tm" ${g.demo ? 'disabled' : `data-act="page-team" data-lk="${g.lk}" data-id="${esc(a.id)}" data-n="${esc(a.name)}" data-abbr="${esc(a.abbr)}" data-logo="${esc(a.logo)}"`} aria-label="Page de ${esc(a.name)}">${logo(a.logo, a.abbr, 'xl')}<span>${esc(a.short)}</span><small>${esc(a.rec)}</small></button>`;
+  h += `<section class="score"><div class="stl ${g.state}">${stl}</div><div class="g">${tmBtn(g, a, 'tl a', logo(a.logo, a.abbr, 'xl'))}`;
   h += hide ? `<div style="display:flex;flex-direction:column;align-items:center;gap:10px"><span class="vsb">– : –</span><button class="btn s" data-act="reveal" data-id="${g.id}">Révéler le score</button></div>`
-    : played ? `<div class="big"><span class="${la ? 'lose' : ''}">${esc(a.score)}</span><i>-</i><span class="${lb ? 'lose' : ''}">${esc(b.score)}</span></div>` : `<span class="vsb">VS</span>`;
-  h += `<button class="tm" ${g.demo ? 'disabled' : `data-act="page-team" data-lk="${g.lk}" data-id="${esc(b.id)}" data-n="${esc(b.name)}" data-abbr="${esc(b.abbr)}" data-logo="${esc(b.logo)}"`} aria-label="Page de ${esc(b.name)}">${logo(b.logo, b.abbr, 'xl')}<span>${esc(b.short)}</span><small>${esc(b.rec)}</small></button></div>`;
+    : played ? `<div class="big" style="--n:${scoreW(a.score + b.score)}"><span class="${la ? 'lose' : ''}">${esc(a.score)}</span><i>-</i><span class="${lb ? 'lose' : ''}">${esc(b.score)}</span></div>` : `<span class="vsb">VS</span>`;
+  h += `${tmBtn(g, b, 'tl b', logo(b.logo, b.abbr, 'xl'))}<div class="nms">${[[a, 'a'], [b, 'b']].map(([t, c]) => tmBtn(g, t, 'nm ' + c, esc(t.short) + (t.rec ? `<small>${esc(t.rec)}</small>` : ''))).join('')}</div></div>`;
   const sub = [g.venue, g.tv].filter(Boolean).join(' · '); if (sub) h += `<div class="sub">${esc(sub)}</div>`;
   if (awayFirst(g) && !hide && a.lines.length) {
     const n = Math.max(a.lines.length, b.lines.length);
