@@ -710,7 +710,7 @@ const KEY = 'sifflet.v1';
 const DEF = {
   clubs: ['liv', 'nyk', 'rma'], leagues: ['pl', 'nba', 'll'],
   alerts: { kick: true, goal: true, end: true, lineup: false, news: true, night: true },
-  spoiler: { nba: true }, read: {}, off: {}, lastVisit: 0, briefRead: 0, name: '', onboarded: false, xteams: {}
+  spoiler: {}, read: {}, off: {}, lastVisit: 0, briefRead: 0, name: '', onboarded: false, xteams: {}
 };
 let S = (() => { try { const v = JSON.parse(localStorage.getItem(KEY)); return Object.assign({}, DEF, v || {}); } catch (e) { return Object.assign({}, DEF); } })();
 if (!S.xteams || typeof S.xteams !== 'object') S.xteams = {};
@@ -719,6 +719,9 @@ if (!Array.isArray(S.fav)) S.fav = S.clubs.map(k => 'C:' + k).concat(S.leagues.m
 S.fav = S.fav.filter((id, i, a) => a.indexOf(id) === i && (id[0] === 'C' ? TEAMS[id.slice(2)] : LEAGUES[id.slice(2)]));
 S.clubs = S.fav.filter(x => x[0] === 'C').map(x => x.slice(2)); S.leagues = S.fav.filter(x => x[0] === 'L').map(x => x.slice(2));
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } };
+// aucun score masqué par défaut (avant le 18 décembre 2026, la NBA l'était) : remise à zéro unique du mode sans spoiler,
+// ensuite les choix faits avec l'œil sont respectés
+if (!S.spo0) { S.spoiler = {}; S.spo0 = 1; }
 const PREV_VISIT = S.lastVisit || (now() - 6 * HOUR);
 const markVisit = () => { S.lastVisit = now(); save(); };
 document.addEventListener('visibilitychange', () => { if (document.hidden) markVisit(); });
