@@ -32,7 +32,8 @@ for (const width of [320, 390]) {
     test.use({ viewport: { width, height: 844 } });
 
     test('accueil : rien ne déborde, aucun nom coupé au milieu d\'un mot', async ({ page }) => {
-      await boot(page);
+      // clubs suivis seulement : toutes les ligues sont dans « Tous les matchs » (les ligues suivies vont dans « Tes matchs »)
+      await boot(page, { store: { onboarded: true, fav: FAVS.filter(x => x[0] === 'C') } });
       await homeReady(page);
       // chaque compétition de « Tous les matchs » est ouverte tour à tour (une seule à la fois)
       const r = await page.evaluate(check => {
@@ -44,6 +45,28 @@ for (const width of [320, 390]) {
       expect(r.leagues).toBeGreaterThan(2);
       expect(r.wide).toBeLessThanOrEqual(width);
       expect(r.rows).toBeGreaterThan(10);
+      expect(r.over, 'lignes qui débordent').toEqual([]);
+      expect(r.split, 'noms coupés au milieu d\'un mot').toEqual([]);
+    });
+
+    test('« Tes matchs » : rien ne déborde, aucun nom coupé au milieu d\'un mot', async ({ page }) => {
+      await boot(page); // ligues suivies : leurs matchs sont dans « Tes matchs »
+      await homeReady(page);
+      const r = await page.evaluate(async () => {
+        const out = { rows: 0, over: [], split: [], wide: 0 };
+        for (const off of [-1, 0, 1]) {
+          await loadDay(ymd(dayOf(off))); UI.day = off; renderHome();
+          document.querySelectorAll('#v-home section[aria-labelledby="tm"] .mrow').forEach(row => {
+            out.rows++; if (row.scrollWidth > row.clientWidth + 1) out.over.push(row.textContent.trim().slice(0, 60));
+            row.querySelectorAll('.tline .nm').forEach(s => { const lh = parseFloat(getComputedStyle(s).lineHeight) || 20.8;
+              if (Math.round(s.getBoundingClientRect().height / lh) > s.textContent.trim().split(/\s+/).length) out.split.push(s.textContent.trim()); });
+          });
+          out.wide = Math.max(out.wide, document.scrollingElement.scrollWidth);
+        }
+        return out;
+      });
+      expect(r.rows).toBeGreaterThan(10);
+      expect(r.wide).toBeLessThanOrEqual(width);
       expect(r.over, 'lignes qui débordent').toEqual([]);
       expect(r.split, 'noms coupés au milieu d\'un mot').toEqual([]);
     });
