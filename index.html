@@ -1214,8 +1214,13 @@ function renderHome() {
   const f = UI.filter;
   const passQ = g => !q || norm(g.home.name + ' ' + g.away.name + ' ' + LEAGUES[g.lk].name).includes(q);
   const passF = g => !f || (f.kind === 'club' ? gameClubs(g).includes(f.k) : g.lk === f.k);
-  const mine = games.filter(g => isMine(g) && passQ(g) && passF(g));
-  const others = games.filter(g => !isMine(g) && passQ(g) && passF(g) && !(f && f.kind === 'club'));
+  // « Tes matchs » : les matchs des clubs suivis et ceux des ligues suivies (depuis le 18 décembre 2026),
+  // dans l'ordre des favoris ; un match de club passe juste avant les matchs de sa ligue
+  const followed = g => isMine(g) || S.leagues.includes(g.lk);
+  const favAt = id => { const i = S.fav.indexOf(id); return i < 0 ? 1e3 : i; };
+  const favRank = g => { const lr = S.leagues.includes(g.lk) ? favAt('L:' + g.lk) : 1e3; const cs = gameClubs(g); return cs.length ? Math.min(lr - .5, ...cs.map(k => favAt('C:' + k))) : lr; };
+  const mine = games.filter(g => followed(g) && passQ(g) && passF(g)).sort((a, b) => favRank(a) - favRank(b) || (a.date > b.date) - (a.date < b.date));
+  const others = games.filter(g => !followed(g) && passQ(g) && passF(g) && !(f && f.kind === 'club'));
   const sports = UI.sport === 'all' ? others : others.filter(g => g.sport === UI.sport);
   let h = `<div class="vfix"><div class="vin"><header class="top"><div class="brand"><h1>FanSight</h1>${demo ? '<span class="pill">Démo</span>' : ''}</div><div class="row-actions"><button class="ib ${UI.searchOn ? 'on' : ''}" data-act="search" aria-label="Rechercher" aria-pressed="${UI.searchOn}">${svg('search')}</button><button class="ib" data-act="cal" aria-label="Choisir une date">${svg('cal')}</button></div></header>`;
   if (UI.searchOn) h += `<label class="search">${svg('search')}<span class="sr">Rechercher une équipe ou une compétition</span><input id="q" type="search" placeholder="Équipe ou compétition" value="${esc(UI.query)}" autocomplete="off"></label>`;
