@@ -123,7 +123,7 @@ Le fichier unique est assemblé à partir de quatre blocs JS, dans cet ordre.
   - Basket Session, NBA (`www.basketsession.com/feed/`, ajouté le 18 décembre 2026, flux WordPress vérifié).
   - BBC Sport Football.
   - The Guardian Football.
-  - The Athletic Football et NBA, en anglais (`www.nytimes.com/athletic/rss/football/` et `/nba/`, ajoutés le 18 décembre 2026). Articles payants : le lecteur n'en tire souvent que le début, avec le bouton vers l'article.
+  - The Athletic Football et NBA, en anglais (`www.nytimes.com/athletic/rss/football/` et `/nba/`, ajoutés le 18 décembre 2026). Flux vérifiés par l'aperçu du Worker (40 actus chacun, avec image et résumé). Les articles, eux, répondent par un captcha (DataDome, 403) au Worker : le lecteur affiche le résumé et le bouton vers l'article d'origine.
   - ESPN NBA et ESPN Football en RSS (adresse NBA vérifiée).
 - **Sources ajoutées automatiquement par `allSources()`** :
   - ESPN News, en JSON, pour chaque ligue suivie.
