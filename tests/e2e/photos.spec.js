@@ -1,0 +1,54 @@
+import { test, expect, boot } from '../support/fixtures.js';
+
+// Depuis le 18 décembre 2026 : photos des joueurs (versions réduites d'ESPN) dans l'Effectif de la page club
+// et dans le centre de match NBA ; sans photo (presque toujours en football), les initiales du joueur.
+const splitWords = (page, sel) => page.$$eval(sel, els => els.filter(e => { const r = document.createRange(); r.selectNodeContents(e); const lines = new Set([...r.getClientRects()].map(x => Math.round(x.top))); return lines.size > 1 && !/[\s-]/.test(e.textContent.trim()); }).map(e => e.textContent));
+const squad = async (page, lk, id) => {
+  await page.evaluate(([lk, id]) => openTeam(lk, id), [lk, id]);
+  await page.locator('#page .tabs [data-act="pg-tab"][data-k="squad"]').click();
+  await expect(page.locator('#page .sqrow').first()).toBeVisible({ timeout: 15000 });
+};
+
+for (const width of [320, 390]) {
+  test.describe(`iPhone ${width} px`, () => {
+    test.use({ viewport: { width, height: 844 } });
+
+    test('Effectif : photo de chaque joueur NBA, initiales en football', async ({ page }) => {
+      await boot(page);
+      await squad(page, 'nba', '18'); // Knicks : ESPN a une photo pour chaque joueur
+      const nba = await page.$$eval('#page .sqrow', rs => rs.map(r => { const im = r.querySelector('.ph img'); return im ? im.getAttribute('src') : null; }));
+      expect(nba.length).toBeGreaterThan(10);
+      expect(nba.filter(s => !s), 'joueurs NBA sans photo').toEqual([]);
+      nba.forEach(s => expect(s).toMatch(/^https:\/\/a\.espncdn\.com\/combiner\/i\?img=\/i\/headshots\/nba\/players\/full\/\d+\.png&w=96&h=96/));
+      expect(await page.evaluate(() => document.scrollingElement.scrollWidth)).toBeLessThanOrEqual(width);
+      expect(await splitWords(page, '#page .sqrow b'), 'noms coupés au milieu d\'un mot').toEqual([]);
+
+      await page.evaluate(() => { while (PG.stack.length) PG.stack.pop(); });
+      await squad(page, 'pl', '364'); // Liverpool : ESPN n'a presque pas de photos de footballeurs
+      const soc = await page.$$eval('#page .sqrow .ph', ps => ps.map(p => p.querySelector('img') ? 'img' : p.textContent.trim()));
+      const ini = soc.filter(x => x !== 'img');
+      expect(ini.length, 'initiales à la place des photos absentes').toBeGreaterThan(soc.length / 2);
+      ini.forEach(x => expect(x).toMatch(/^[A-ZÀ-Ý]{1,2}$/));
+      expect(await page.evaluate(() => document.scrollingElement.scrollWidth)).toBeLessThanOrEqual(width);
+      expect(await splitWords(page, '#page .sqrow b')).toEqual([]);
+    });
+
+    test('centre de match NBA : photos et pastille du club chez les meilleurs joueurs, photos dans Joueurs', async ({ page }) => {
+      await boot(page);
+      const id = await page.evaluate(async () => { const d = await loadDay(ymd(dayOf(-1))); return d.games.find(g => g.lk === 'nba' && g.state === 'post').id; });
+      await page.evaluate(id => openMatch(id), id);
+      const ld = page.locator('#match .ev.ld');
+      await expect(ld.first()).toBeVisible({ timeout: 15000 });
+      const n = await ld.count();
+      await expect(page.locator('#match .ev.ld .ph > img')).toHaveCount(n);
+      await expect(page.locator('#match .ev.ld .ph .lg.bd')).toHaveCount(n);
+      expect(await splitWords(page, '#match .ev.ld b')).toEqual([]);
+      await page.locator('#match [data-act="mtab"][data-k="players"], #match button', { hasText: /^Joueurs$/ }).first().click();
+      const rows = page.locator('#match .ptable tbody tr');
+      await expect(rows.first()).toBeVisible();
+      await expect(page.locator('#match .ptable tbody .pn .ph')).toHaveCount(await rows.count());
+      expect(await page.evaluate(() => document.querySelector('#match').scrollWidth)).toBeLessThanOrEqual(width);
+      expect(await splitWords(page, '#match .ptable .pn>span:last-child')).toEqual([]);
+    });
+  });
+}

@@ -285,7 +285,7 @@ img{display:block}
 .ev .mn{font-family:var(--an);font-size:18px}
 .ev b{display:block;font-size:15px;font-weight:600}.ev small{display:block;font-size:12px;color:var(--mu);margin-top:2px}
 .ev .sc{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
-.ev.ld{grid-template-columns:72px 30px minmax(0,1fr) auto}.ev.ld .mn{line-height:1.25;overflow-wrap:normal}
+.ev.ld{grid-template-columns:72px 36px minmax(0,1fr) auto}.ev.ld .mn{line-height:1.25;overflow-wrap:normal}
 .ev .cardy{width:10px;height:14px;border-radius:2px;background:var(--card)}.ev .cardr{width:10px;height:14px;border-radius:2px;background:var(--red)}
 .stat{padding:14px 0;border-bottom:1px solid var(--line)}
 .stat .r{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
@@ -299,7 +299,13 @@ img{display:block}
 .ptable th{font-weight:500;color:var(--mu);text-align:right;padding:8px 4px}
 .ptable th:first-child,.ptable td:first-child{text-align:left}
 .ptable td{text-align:right;padding:10px 4px;border-top:1px solid var(--line)}
-.ptable td:first-child{font-weight:600;max-width:150px;line-height:1.3;overflow-wrap:break-word}
+.ptable td:first-child{font-weight:600;max-width:170px;line-height:1.3;overflow-wrap:break-word}
+.ptable .pn{display:flex;align-items:center;gap:8px}.ptable .pn>span:last-child{min-width:0;overflow-wrap:normal}
+.ph{position:relative;width:40px;height:40px;border-radius:50%;background:var(--s2);flex:none;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--tx2);letter-spacing:.02em}
+.ph img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.ph.xs{width:28px;height:28px;font-size:10px}
+.ev.ld .ph{width:36px;height:36px;font-size:12px}
+.ph .lg.bd{position:absolute;right:-4px;bottom:-4px;width:18px;height:18px;font-size:6px;box-shadow:0 0 0 2px var(--bg)}
 .lineup{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
 .lineup div{padding:10px 0;border-bottom:1px solid var(--line);font-size:14px;display:flex;gap:10px}
 .lineup div i{font-style:normal;color:var(--mu);width:22px;text-align:right;font-variant-numeric:tabular-nums}
@@ -347,7 +353,7 @@ img{display:block}
 .sthead .r,.strow .r{text-align:right}.strow .r:last-child{font-weight:700}
 .strow .n{display:flex;align-items:center;gap:8px;line-height:1.3;min-width:0}
 .strow .lg{width:22px;height:22px;font-size:7px}
-.sqrow{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:12px;align-items:center;min-height:52px;border-bottom:1px solid var(--line)}
+.sqrow{display:grid;grid-template-columns:28px 40px minmax(0,1fr) auto;gap:12px;align-items:center;min-height:52px;border-bottom:1px solid var(--line)}
 .sqrow i{font-family:var(--an);font-style:normal;font-size:18px;color:var(--mu)}
 .sqrow b{font-size:15px;font-weight:600;line-height:1.3}
 .sqrow small{font-size:12px;color:var(--mu)}
@@ -797,6 +803,13 @@ let toastT;
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2200); }
 
 /* ---------- logos ---------- */
+/* photo de joueur : version réduite d'ESPN (96 px), initiales sans photo, pastille du club en option */
+const hsUrl = h => { const u = h && (h.href || h); if (typeof u !== 'string' || !u) return ''; const m = u.match(/^https:\/\/a\.espncdn\.com(\/i\/headshots\/[^?]+)$/); return m ? `https://a.espncdn.com/combiner/i?img=${m[1]}&w=96&h=96&scale=crop&cquality=40` : u; };
+const initials = n => String(n || '').replace(/\./g, ' ').trim().split(/\s+/).filter(Boolean).map(w => w[0]).filter((c, i, a) => i === 0 || i === a.length - 1).join('').toUpperCase();
+function face(h, name, cls = '', badge = '') {
+  const src = hsUrl(h), ini = esc(initials(name));
+  return `<span class="ph ${cls}">${src ? `<img src="${esc(src)}" alt="" data-i="${ini}" loading="lazy" decoding="async" onerror="this.replaceWith(this.dataset.i)">` : ini}${badge}</span>`;
+}
 function logo(src, abbr, cls = '') {
   const a = esc((abbr || '?').slice(0, 4));
   if (!src) return `<span class="lg ${cls}">${a}</span>`;
@@ -814,7 +827,7 @@ function normTeam(c) {
   const t = c.team || {};
   const rec = (c.records && c.records[0] && c.records[0].summary) || '';
   const lead = {};
-  (c.leaders || []).forEach(x => { const l = x.leaders && x.leaders[0]; if (l && l.athlete) lead[x.name] = { n: l.athlete.shortName || l.athlete.displayName, v: l.value != null ? l.value : l.displayValue }; });
+  (c.leaders || []).forEach(x => { const l = x.leaders && x.leaders[0]; if (l && l.athlete) lead[x.name] = { n: l.athlete.shortName || l.athlete.displayName, v: l.value != null ? l.value : l.displayValue, h: l.athlete.headshot }; });
   return {
     id: String(t.id || ''), name: t.displayName || t.name || '', short: t.shortDisplayName || t.name || t.displayName || '',
     abbr: t.abbreviation || (t.name || '').slice(0, 3).toUpperCase(), logo: t.logo || (t.logos && t.logos[0] && t.logos[0].href) || '',
@@ -1556,11 +1569,11 @@ function leadersHTML(g, j) {
   const rows = [];
   const comp = j && j.leaders;
   if (Array.isArray(comp) && comp.length) {
-    comp.forEach(t => { const tm = t.team && String(t.team.id) === g.home.id ? g.home : g.away; (t.leaders || []).slice(0, 3).forEach(c => { const l = c.leaders && c.leaders[0]; if (l && l.athlete) rows.push({ tm, cat: c.displayName || c.name, who: l.athlete.shortName || l.athlete.displayName, v: l.displayValue }); }); });
-  } else [g.away, g.home].forEach(tm => Object.keys(tm.lead).forEach(k => rows.push({ tm, cat: k, who: tm.lead[k].n, v: tm.lead[k].v })));
+    comp.forEach(t => { const tm = t.team && String(t.team.id) === g.home.id ? g.home : g.away; (t.leaders || []).slice(0, 3).forEach(c => { const l = c.leaders && c.leaders[0]; if (l && l.athlete) rows.push({ tm, cat: c.displayName || c.name, who: l.athlete.shortName || l.athlete.displayName, v: l.displayValue, h: l.athlete.headshot }); }); });
+  } else [g.away, g.home].forEach(tm => Object.keys(tm.lead).forEach(k => rows.push({ tm, cat: k, who: tm.lead[k].n, v: tm.lead[k].v, h: tm.lead[k].h })));
   if (!rows.length) return '';
   const FR = { points: 'Points', rebounds: 'Rebonds', assists: 'Passes', Points: 'Points', Rebounds: 'Rebonds', Assists: 'Passes', passingYards: 'Passe (yd)', rushingYards: 'Course (yd)', receivingYards: 'Réception (yd)', 'Passing Yards': 'Passe (yd)', 'Rushing Yards': 'Course (yd)', 'Receiving Yards': 'Réception (yd)', goals: 'Buts', Goals: 'Buts', homeRuns: 'Circuits', 'Home Runs': 'Circuits', RBIs: 'Points produits', battingAverage: 'Moyenne', 'Batting Average': 'Moyenne', ERA: 'MPM', Hits: 'Coups sûrs', hits: 'Coups sûrs' };
-  return rows.map(r => `<div class="ev ld"><span class="mn" style="font-size:14px;font-family:var(--sans);font-weight:600;color:var(--mu)">${esc(FR[r.cat] || r.cat)}</span>${logo(r.tm.logo, r.tm.abbr)}${String(r.v).length > 7 ? `<div><b>${esc(r.who)}</b><small>${esc(r.v)}</small></div><span></span>` : `<div><b>${esc(r.who)}</b></div><span class="sc">${esc(r.v)}</span>`}</div>`).join(''); // valeur longue (NFL) : sous le nom
+  return rows.map(r => `<div class="ev ld"><span class="mn" style="font-size:14px;font-family:var(--sans);font-weight:600;color:var(--mu)">${esc(FR[r.cat] || r.cat)}</span>${face(r.h, r.who, '', logo(r.tm.logo, r.tm.abbr, 'bd'))}${String(r.v).length > 7 ? `<div><b>${esc(r.who)}</b><small>${esc(r.v)}</small></div><span></span>` : `<div><b>${esc(r.who)}</b></div><span class="sc">${esc(r.v)}</span>`}</div>`).join(''); // valeur longue (NFL) : sous le nom
 }
 function lineupHTML(g, j) {
   const rs = j && j.rosters; if (!Array.isArray(rs) || !rs.length) return '';
@@ -1575,7 +1588,7 @@ function playersHTML(g, j) {
     const iM = ix('MIN'), iP = ix('PTS'), iR = ix('REB'), iA = ix('AST');
     const ath = (st.athletes || []).filter(a => a.stats && a.stats.length && !a.didNotPlay).sort((a, b) => (+b.stats[iP] || 0) - (+a.stats[iP] || 0)).slice(0, 8);
     if (!ath.length) return '';
-    return `<div style="padding-top:18px"><div style="display:flex;align-items:center;gap:10px;padding-bottom:6px">${logo(tm.logo, tm.abbr)}<b style="font-size:16px">${esc(tm.short)}</b></div><table class="ptable"><thead><tr><th>Joueur</th><th>MIN</th><th>PTS</th><th>REB</th><th>PD</th></tr></thead><tbody>${ath.map(a => `<tr><td>${esc(a.athlete && (a.athlete.shortName || a.athlete.displayName))}</td><td>${esc(a.stats[iM] || '')}</td><td><b>${esc(a.stats[iP] || '')}</b></td><td>${esc(a.stats[iR] || '')}</td><td>${esc(a.stats[iA] || '')}</td></tr>`).join('')}</tbody></table></div>`; }).join('');
+    return `<div style="padding-top:18px"><div style="display:flex;align-items:center;gap:10px;padding-bottom:6px">${logo(tm.logo, tm.abbr)}<b style="font-size:16px">${esc(tm.short)}</b></div><table class="ptable"><thead><tr><th>Joueur</th><th>MIN</th><th>PTS</th><th>REB</th><th>PD</th></tr></thead><tbody>${ath.map(a => `<tr><td><span class="pn">${face(a.athlete && a.athlete.headshot, a.athlete && (a.athlete.shortName || a.athlete.displayName), 'xs')}<span>${esc(a.athlete && (a.athlete.shortName || a.athlete.displayName))}</span></span></td><td>${esc(a.stats[iM] || '')}</td><td><b>${esc(a.stats[iP] || '')}</b></td><td>${esc(a.stats[iR] || '')}</td><td>${esc(a.stats[iA] || '')}</td></tr>`).join('')}</tbody></table></div>`; }).join('');
 }
 function standingsHTML(g, j) {
   const grp = j && j.standings && j.standings.groups; if (!Array.isArray(grp) || !grp.length) return '';
@@ -1859,7 +1872,7 @@ function teamSquad(p, d) {
   if (Array.isArray(ath[0].items)) groups = ath.map(g => ({ pos: fr[g.position] || g.position || '', items: g.items }));
   else { const m = new Map(); ath.forEach(a => { const ps = (a.position && (a.position.displayName || a.position.name)) || 'Autres'; if (!m.has(ps)) m.set(ps, []); m.get(ps).push(a); }); groups = Array.from(m, ([ps, items]) => ({ pos: fr[ps] || ps, items })); }
   const showPos = sp === 'football' || sp === 'baseball';
-  return groups.filter(g => g.items && g.items.length).map(g => `<div class="pgsec eyebrow">${esc(g.pos)}</div>${g.items.map(a => `<div class="sqrow"><i>${esc(a.jersey || '')}</i><span style="min-width:0"><b>${esc(a.displayName || a.fullName || '')}</b>${showPos && a.position && a.position.abbreviation ? `<small> · ${esc(a.position.abbreviation)}</small>` : ''}</span><small>${a.age ? esc(a.age) + ' ans' : ''}</small></div>`).join('')}`).join('');
+  return groups.filter(g => g.items && g.items.length).map(g => `<div class="pgsec eyebrow">${esc(g.pos)}</div>${g.items.map(a => `<div class="sqrow"><i>${esc(a.jersey || '')}</i>${face(a.headshot, a.displayName || a.fullName)}<span style="min-width:0"><b>${esc(a.displayName || a.fullName || '')}</b>${showPos && a.position && a.position.abbreviation ? `<small> · ${esc(a.position.abbreviation)}</small>` : ''}</span><small>${a.age ? esc(a.age) + ' ans' : ''}</small></div>`).join('')}`).join('');
 }
 function standHTML(lk, hl, only) {
   const s = only ? { groups: [only] } : D.stand[lk]; if (!s) return pgSkel(); if (!s.groups.length) return '';

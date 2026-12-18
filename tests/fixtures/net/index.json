@@ -29,6 +29,12 @@
   "type": "application/xml",
   "cors": true
  },
+ "https://fansight-pwa.yancey15793.workers.dev/?url=https%3A%2F%2Fsite.api.espn.com%2Fapis%2Fsite%2Fv2%2Fsports%2Fbasketball%2Fnba%2Fteams%2F18": {
+  "f": "ecab9686b3861c4e.json",
+  "status": 200,
+  "type": "application/json",
+  "cors": true
+ },
  "https://fansight-pwa.yancey15793.workers.dev/?url=https%3A%2F%2Fsite.api.espn.com%2Fapis%2Fsite%2Fv2%2Fsports%2Fbasketball%2Fnba%2Fteams%3Flimit%3D200": {
   "f": "071e3e293b7445fb.json",
   "status": 200,
@@ -211,6 +217,24 @@
  },
  "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910130": {
   "f": "dd55bca91a53f125.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/18": {
+  "f": "d54f0815d37e60c4.json",
+  "status": 200,
+  "type": "application/json",
+  "cors": false
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/18/roster": {
+  "f": "9fef598f9a3ceebc.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/18/schedule": {
+  "f": "ebdceddf913bb8b4.json",
   "status": 200,
   "type": "application/json;charset=UTF-8",
   "cors": true
@@ -535,6 +559,24 @@
  },
  "https://site.api.espn.com/apis/v2/sports/basketball/nba/standings": {
   "f": "b5f08e6e8778d28c.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/v2/sports/basketball/nba/standings?season=2024": {
+  "f": "6a1c5e0e9333f6ba.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/v2/sports/basketball/nba/standings?season=2025": {
+  "f": "7d7bcc65fcef31c3.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/v2/sports/basketball/nba/standings?season=2026": {
+  "f": "302b2632d0fe2b6f.json",
   "status": 200,
   "type": "application/json;charset=UTF-8",
   "cors": true
