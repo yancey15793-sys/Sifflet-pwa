@@ -118,10 +118,12 @@ Le fichier unique est assemblé à partir de quatre blocs JS, dans cet ordre.
 - **`BASE_SOURCES`** : les flux RSS.
   - L'Équipe Football et Basket (`dwh.lequipe.fr`).
   - RMC Sport Football.
+  - Foot Mercato, Football (`www.footmercato.net/flux-rss`, ajouté le 18 décembre 2026, vérifié : 48 actus avec image et résumé).
   - Basket USA (adresse vérifiée).
   - Basket Session, NBA (`www.basketsession.com/feed/`, ajouté le 18 décembre 2026, flux WordPress vérifié).
   - BBC Sport Football.
   - The Guardian Football.
+  - The Athletic Football et NBA, en anglais (`www.nytimes.com/athletic/rss/football/` et `/nba/`, ajoutés le 18 décembre 2026). Flux vérifiés par l'aperçu du Worker (40 actus chacun, avec image et résumé). Les articles, eux, répondent par un captcha (DataDome, 403) au Worker : le lecteur affiche le résumé et le bouton vers l'article d'origine.
   - ESPN NBA et ESPN Football en RSS (adresse NBA vérifiée).
 - **Sources ajoutées automatiquement par `allSources()`** :
   - ESPN News, en JSON, pour chaque ligue suivie.
@@ -137,7 +139,7 @@ Le fichier unique est assemblé à partir de quatre blocs JS, dans cet ordre.
   - `lastVisit` et `briefRead`.
 - **Autres clés `localStorage` :** `sifflet.news` (cache des actus et de l'état des sources) et `sifflet.proxy` (indice du dernier proxy qui a fonctionné).
 - **Réseau :** `getText(url)` essaie d'abord en direct, puis notre Worker Cloudflare (`OWN_PROXY + '/?url=' + adresse encodée`, s'il est renseigné), puis la cascade `PROXIES` (corsproxy.io, allorigins, codetabs, cors.eu.org), avec un délai maximal par tentative. `getJSON` repose dessus.
-- **Worker Cloudflare (`worker.js`, depuis la version 0.3) :** `GET /?url=…`. Il ne répond qu'aux pages de `https://yancey15793-sys.github.io` (et à `localhost` pour les tests), et n'accepte que les sites de `SITES` (lequipe.fr, bfmtv.com, bbci.co.uk, bbc.co.uk, bbc.com, theguardian.com, basketusa.com, basketsession.com, espn.com et leurs sous-domaines). Il suit lui-même au plus 3 redirections, chacune vérifiée. Il met en cache chez Cloudflare (`cf.cacheTtlByStatus`) : 24 h pour `teams` d'ESPN, 5 min pour les flux, 1 h pour le reste (articles). Il ne transmet que le `Content-Type` (jamais les cookies) et n'enregistre rien. Offre gratuite : 100 000 requêtes par jour, 10 ms de CPU par requête (l'attente du réseau ne compte pas). Testé le 17 décembre 2026 en local avec Wrangler 4 (vrai moteur workerd) : refus des sites, des origines et des méthodes, et liste des clubs NHL complète dans l'app avec les proxies gratuits coupés. Pour ajouter une source d'un nouveau site, l'ajouter aussi à `SITES` et redéployer le Worker.
+- **Worker Cloudflare (`worker.js`, depuis la version 0.3) :** `GET /?url=…`. Il ne répond qu'aux pages de `https://yancey15793-sys.github.io` (et à `localhost` pour les tests), et n'accepte que les sites de `SITES` (lequipe.fr, bfmtv.com, bbci.co.uk, bbc.co.uk, bbc.com, theguardian.com, basketusa.com, basketsession.com, footmercato.net, nytimes.com, espn.com et leurs sous-domaines). Il suit lui-même au plus 3 redirections, chacune vérifiée. Il met en cache chez Cloudflare (`cf.cacheTtlByStatus`) : 24 h pour `teams` d'ESPN, 5 min pour les flux, 1 h pour le reste (articles). Il ne transmet que le `Content-Type` (jamais les cookies) et n'enregistre rien. Offre gratuite : 100 000 requêtes par jour, 10 ms de CPU par requête (l'attente du réseau ne compte pas). Testé le 17 décembre 2026 en local avec Wrangler 4 (vrai moteur workerd) : refus des sites, des origines et des méthodes, et liste des clubs NHL complète dans l'app avec les proxies gratuits coupés. Pour ajouter une source d'un nouveau site, l'ajouter aussi à `SITES` et redéployer le Worker.
 
 ### `b_data` : données (objet `D`)
 
@@ -254,14 +256,14 @@ Les fichiers sources sont `src/shell.html`, `src/style.css`, `src/a_core.js`, `s
 4. **Calendrier du mois et recherche dans Actus.**
 5. **Vraies notifications :** elles demandent un serveur, car iOS n'envoie des notifications web qu'aux PWA installées, via un service de push.
 6. **Formule 1 :** il faut une ligne de course à part, sans domicile ni extérieur, avant de l'ajouter au catalogue.
-7. **Proxy CORS à soi :** code prêt et testé (`worker.js`, version 0.3), Worker `fansight-pwa` créé et relié au dépôt avec `wrangler.toml`. Adresse mise dans `OWN_PROXY` le 17 décembre 2026. Les huit flux RSS répondent par le Worker (veille du 17 décembre 2026) ; Basket Session, neuvième flux, depuis le 18 décembre 2026.
+7. **Proxy CORS à soi :** code prêt et testé (`worker.js`, version 0.3), Worker `fansight-pwa` créé et relié au dépôt avec `wrangler.toml`. Adresse mise dans `OWN_PROXY` le 17 décembre 2026. Les huit flux RSS répondent par le Worker (veille du 17 décembre 2026) ; Basket Session, puis Foot Mercato et The Athletic (Football et NBA) depuis le 18 décembre 2026, soit douze flux.
 
 ## 8. Tests automatiques (depuis le 17 décembre 2026)
 
 Tout est dans `tests/` (hors de la racine, pour que Cloudflare n'y installe rien) et tourne sur GitHub Actions. Lancer en local : `cd tests && npm ci && npm test`.
 
 - **Vérifications de base (`static.mjs`, sans dépendance) :** `node --check` de chaque bloc `<script>` d'`index.html` (erreur ramenée à la ligne du fichier), de `sw.js` et de `worker.js`, équilibre des balises, manifeste, icônes à la racine, liens d'`index.html`, fichiers de `EXTRA_FILES` de `sw.js`, `OWN_PROXY`, clés de stockage en `sifflet.`, aucun emoji, `wrangler.toml`.
-- **Worker (`worker.test.mjs`) :** 22 vérifications des règles du proxy, avec un faux réseau (sites, origines, méthodes, redirections, durées de cache, en-têtes transmis).
+- **Worker (`worker.test.mjs`) :** 25 vérifications des règles du proxy, avec un faux réseau (sites, origines, méthodes, redirections, durées de cache, en-têtes transmis).
 - **App dans Chromium (`e2e/*.spec.js`, Playwright 1.63, écran d'iPhone de 390 px, fuseau de la Guadeloupe, français) :** démarrage et splash, premiers pas et ordre du bac, « Tes matchs » avec les ligues suivies, en un seul bloc dans l'ordre des favoris (`tes-matchs.spec.js`), compétitions repliées de « Tous les matchs » (`tous-les-matchs.spec.js`), photos des joueurs et initiales à 320 et 390 px (`photos.spec.js`), scores visibles par défaut et œil sans spoiler (`scores.spec.js`), alertes « Bientôt » et format de l'heure (`preferences.spec.js`), pages club et ligue, centre de match, hors ligne, barre « Nouvelle version disponible », service worker (coque et ouverture hors ligne), mise en page à 320 et 390 px (aucun débordement, aucun nom coupé au milieu d'un mot, y compris avec les 12 noms ESPN les plus longs) et iPad à 1 024 px.
   - **Données figées :** chaque réponse réseau (ESPN, Worker, polices) vient de `tests/fixtures/net`, et l'horloge est arrêtée à l'heure de l'enregistrement (`fixtures/meta.json`). Les tests ne dépendent donc ni du réseau ni du jour. Une adresse absente des données figées est coupée et signalée dans le rapport.
   - **Réenregistrer** (après un changement qui appelle de nouvelles adresses) : `npm run fixtures`, puis relire et envoyer `tests/fixtures`. Pour compléter sans tout effacer : `FS_RECORD=1 npx playwright test e2e/pages.spec.js`.
