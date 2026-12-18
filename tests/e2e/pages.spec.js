@@ -41,3 +41,16 @@ test('un match ouvre le centre de match, et le retour le ferme', async ({ page }
   await page.goBack();
   await expect(page.locator('#match')).not.toHaveClass(/\bon\b/);
 });
+
+test('dans l\'en-tête du centre de match, le nom d\'une équipe ouvre la page du club', async ({ page }) => {
+  await boot(page);
+  await homeReady(page);
+  await page.locator('#v-home [data-act="match"]').first().click();
+  await expect(page.locator('#match')).toHaveClass(/\bon\b/);
+  const nm = page.locator('#match .score .nms .nm.b');
+  const name = (await nm.evaluate(e => e.firstChild.textContent)).trim();
+  await expect(page.locator('#match .score .tl[data-act="page-team"]')).toHaveCount(2); // les logos aussi
+  await nm.click();
+  await expect(page.locator('#page')).toHaveClass(/\bon\b/);
+  await expect(page.locator('#page')).toContainText(name);
+});
