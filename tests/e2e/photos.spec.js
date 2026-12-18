@@ -37,8 +37,11 @@ for (const width of [320, 390]) {
       await boot(page);
       const id = await page.evaluate(async () => { const d = await loadDay(ymd(dayOf(-1))); return d.games.find(g => g.lk === 'nba' && g.state === 'post').id; });
       await page.evaluate(id => openMatch(id), id);
+      // la ligne du tableau des scores s'affiche d'abord, puis le résumé ESPN la remplace : attendre le résumé
+      await page.waitForFunction(id => D.summary[id] && D.summary[id].j, id, { timeout: 15000 });
+      await page.waitForTimeout(300);
       const ld = page.locator('#match .ev.ld');
-      await expect(ld.first()).toBeVisible({ timeout: 15000 });
+      await expect(ld.first()).toBeVisible();
       const n = await ld.count();
       await expect(page.locator('#match .ev.ld .ph > img')).toHaveCount(n);
       await expect(page.locator('#match .ev.ld .ph .lg.bd')).toHaveCount(n);
