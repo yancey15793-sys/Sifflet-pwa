@@ -170,6 +170,8 @@ img{display:block}
 .acc>button{width:100%;min-height:72px;padding:12px 0;display:grid;grid-template-columns:32px minmax(0,1fr) 20px;align-items:center;gap:14px;text-align:left}
 .acc .t{font-size:16px;font-weight:600}.acc .c{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mu);margin-top:3px}
 .acc .ar{transition:transform .25s var(--ease)}.acc.open .ar{transform:rotate(180deg)}
+.tmlist{margin-top:12px;border-top:1px solid var(--line)}
+.accall{display:flex;justify-content:center;padding-top:20px}.accall .ar{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s var(--ease)}.accall [aria-expanded="true"] .ar{transform:rotate(180deg)}
 .acc .body{display:none;border-top:1px solid var(--line2);padding-bottom:8px}.acc.open .body{display:block}
 .crow{display:grid;grid-template-columns:minmax(min-content,1fr) auto minmax(min-content,1fr);align-items:center;gap:8px;min-height:72px;padding:8px 0;border-bottom:1px solid var(--line);width:100%;text-align:left}
 .crow:last-child{border-bottom:0}
@@ -1050,7 +1052,7 @@ function stories(pool) {
 /* =========================================================
    INTERFACE
    ========================================================= */
-const UI = { view: 'home', day: 0, filter: null, pf: null, layers: [], query: '', searchOn: false, sport: 'all', open: null, newsTab: 'pt', expand: {}, match: null, mtab: 'res', revealed: {}, item: null };
+const UI = { view: 'home', day: 0, filter: null, pf: null, layers: [], query: '', searchOn: false, sport: 'all', open: {}, newsTab: 'pt', expand: {}, match: null, mtab: 'res', revealed: {}, item: null };
 const VIEWS = { home: 'Accueil', news: 'Actus', disc: 'Découvrir', me: 'Mon espace' };
 const NAVI = { home: 'home', news: 'news', disc: 'disc', me: 'me' };
 
@@ -1245,17 +1247,15 @@ function renderHome() {
   }
   if (mine.length) {
     const lab = isToday ? 'Aujourd’hui' : dayOf(UI.day).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
-    const grp = (st, title) => { const gs = mine.filter(g => g.state === st); return gs.length ? `<div class="glabel eyebrow">${title}</div>${gs.map(mrow).join('')}` : ''; };
-    h += `<section class="sec" aria-labelledby="tm"><div class="sechead"><div><span class="eyebrow">${esc(lab)}</span><h2 class="h2" id="tm">Tes matchs</h2></div><span class="count">${mine.length} match${mine.length > 1 ? 's' : ''}</span></div>${grp('in', 'En direct')}${grp('pre', isToday ? 'À venir' : 'Au programme')}${grp('post', 'Terminé')}</section>`;
+    h += `<section class="sec" aria-labelledby="tm"><div class="sechead"><div><span class="eyebrow">${esc(lab)}</span><h2 class="h2" id="tm">Tes matchs</h2></div><span class="count">${mine.length} match${mine.length > 1 ? 's' : ''}</span></div><div class="tmlist">${mine.map(mrow).join('')}</div></section>`;
   }
   if (others.length) {
     const byLg = {}; sports.forEach(g => { (byLg[g.lk] = byLg[g.lk] || []).push(g); });
     const order = S.leagues.concat(LEAGUE_ORDER.filter(k => !S.leagues.includes(k))).filter(k => byLg[k]);
-    const open = UI.open === null ? order[0] : UI.open;
     h += `<section class="sec" aria-labelledby="ta"><div class="sechead" style="padding-top:24px;border-top:2px solid #fff"><div><span class="eyebrow">Au-delà de tes suivis</span><h2 class="h2" id="ta">Tous les matchs</h2></div><span class="count">${sports.length} match${sports.length > 1 ? 's' : ''}</span></div></section>`;
     if (!(f && f.kind === 'league')) h += `<div class="chips hx" style="margin-top:16px">${[['all', 'Tous']].concat(SPORT_ORDER.filter(sp => others.some(g => g.sport === sp)).map(sp => [sp, SPORT_FR[sp]])).map(([k, l]) => `<button class="chip ${UI.sport === k ? 'on' : ''}" data-act="sport" data-k="${k}" aria-pressed="${UI.sport === k}">${l}</button>`).join('')}</div>`;
-    h += `<div style="padding:0 20px"><div style="margin-top:16px;border-top:1px solid var(--line)">${order.map(k => { const gs = byLg[k]; const L = LEAGUES[k]; const lv = gs.filter(g => g.state === 'in').length; const up = gs.filter(g => g.state === 'pre').length; const isO = open === k || !!q;
-      return `<div class="acc ${isO ? 'open' : ''}"><button data-act="acc" data-k="${k}" aria-expanded="${isO}">${logo(L.logo, L.abbr)}<span><span class="t">${esc(L.name)}</span><span class="c">${lv ? '<span class="dot" style="color:var(--red)"></span>' : ''}${gs.length} match${gs.length > 1 ? 's' : ''} · ${lv ? lv + ' en direct' : up ? up + ' à venir' : 'terminés'}</span></span><svg class="chev ar" viewBox="0 0 24 24">${I.down}</svg></button><div class="body">${gs.map((g, i) => crow(g, false)).join('')}<button class="more" data-act="page-league" data-k="${k}"><span>Page ${esc(L.name)}</span><svg class="chev" viewBox="0 0 24 24">${I.chev}</svg></button></div></div>`; }).join('')}</div></div>`;
+    h += `<div style="padding:0 20px"><div style="margin-top:16px;border-top:1px solid var(--line)">${order.map(k => { const gs = byLg[k]; const L = LEAGUES[k]; const lv = gs.filter(g => g.state === 'in').length; const up = gs.filter(g => g.state === 'pre').length; const isO = !!UI.open[k] || !!q;
+      return `<div class="acc ${isO ? 'open' : ''}"><button data-act="acc" data-k="${k}" aria-expanded="${isO}">${logo(L.logo, L.abbr)}<span><span class="t">${esc(L.name)}</span><span class="c">${lv ? '<span class="dot" style="color:var(--red)"></span>' : ''}${gs.length} match${gs.length > 1 ? 's' : ''} · ${lv ? lv + ' en direct' : up ? up + ' à venir' : 'terminés'}</span></span><svg class="chev ar" viewBox="0 0 24 24">${I.down}</svg></button><div class="body">${gs.map((g, i) => crow(g, false)).join('')}<button class="more" data-act="page-league" data-k="${k}"><span>Page ${esc(L.name)}</span><svg class="chev" viewBox="0 0 24 24">${I.chev}</svg></button></div></div>`; }).join('')}</div>${order.length > 1 && !q ? `<div class="accall"><button class="btn s line" data-act="acc-all" aria-expanded="${order.every(k => UI.open[k])}">${order.every(k => UI.open[k]) ? 'Tout masquer' : 'Tout afficher'}<svg class="chev ar" viewBox="0 0 24 24">${I.down}</svg></button></div>` : ''}</div>`;
   }
   if (day && day.off) h += offEmpty(false);
   else if (day && !mine.length && !others.length) h += `<div class="empty"><b>Aucun match ${f || q ? 'pour ce filtre' : 'ce jour-là'}</b><span>${f || q ? 'Élargis la recherche ou retire le filtre.' : 'Ni tes suivis ni les compétitions suivies ne jouent. Choisis un autre jour.'}</span><button class="btn" data-act="reset-home">Revenir à aujourd’hui</button></div>`;
@@ -2081,7 +2081,7 @@ document.addEventListener('pointerdown', e => {
    ÉVÉNEMENTS
    ========================================================= */
 function changeDay(o) {
-  UI.day = o; UI.open = null; renderHome();
+  UI.day = o; renderHome();
   loadDay(ymd(dayOf(o))).then(() => { if (UI.day === o) renderHome(); });
 }
 document.addEventListener('click', e => {
@@ -2115,8 +2115,9 @@ document.addEventListener('click', e => {
     case 'day': changeDay(+t.dataset.o); break;
     case 'search': UI.searchOn = !UI.searchOn; if (!UI.searchOn) UI.query = ''; UI._focusQ = UI.searchOn; renderHome(); break;
     case 'cal': { const p = $('#datepick'); p.value = dayOf(UI.day).toISOString().slice(0, 10); if (p.showPicker) { try { p.showPicker(); } catch (er) { p.click(); } } else p.click(); break; }
-    case 'acc': UI.open = (UI.open === k || (UI.open === null && t.closest('.acc').classList.contains('open'))) ? '' : k; renderHome(); break;
-    case 'sport': UI.sport = k; UI.open = null; renderHome(); break;
+    case 'acc': UI.open[k] = !UI.open[k]; renderHome(); break;
+    case 'acc-all': { const ks = $$('#v-home .acc [data-act="acc"]').map(b => b.dataset.k); const all = ks.every(x => UI.open[x]); ks.forEach(x => { UI.open[x] = !all; }); renderHome(); break; }
+    case 'sport': UI.sport = k; renderHome(); break;
     case 'reveal': e.stopPropagation(); UI.revealed[t.dataset.id] = true; renderAll(); break;
     case 'match': openMatch(t.dataset.id); break;
     case 'm-back': closeMatch(); break;

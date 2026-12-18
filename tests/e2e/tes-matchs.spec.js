@@ -1,7 +1,7 @@
 import { test, expect, boot, homeReady } from '../support/fixtures.js';
 
 // Depuis le 18 décembre 2026, « Tes matchs » réunit les matchs des clubs suivis et ceux des ligues suivies,
-// dans l'ordre des favoris (un match de club juste avant ceux de sa ligue) ; « Tous les matchs » ne garde que les autres ligues.
+// dans l'ordre des favoris (un match de club juste avant ceux de sa ligue), en un seul bloc ; « Tous les matchs » ne garde que les autres ligues.
 test('« Tes matchs » montre les matchs des ligues suivies, « Tous les matchs » seulement les autres', async ({ page }) => {
   const fav = ['C:nyk', 'L:nba', 'L:pl', 'L:ll'];
   await boot(page, { store: { onboarded: true, fav, spo0: 1 } });
@@ -14,7 +14,8 @@ test('« Tes matchs » montre les matchs des ligues suivies, « Tous les matchs 
     return {
       leagues: [...new Set(games.map(g => g.lk))],
       expected: games.filter(g => S.leagues.includes(g.lk) || isMine(g)).length,
-      tes: tes.map(g => ({ lk: g.lk, state: g.state, club: isMine(g) })),
+      tes: tes.map(g => ({ lk: g.lk, state: g.state, date: g.date, club: isMine(g) })),
+      labels: sec ? sec.querySelectorAll('.glabel').length : -1,
       tous: [...document.querySelectorAll('#v-home .acc [data-act="acc"]')].map(b => b.dataset.k),
     };
   });
@@ -24,9 +25,14 @@ test('« Tes matchs » montre les matchs des ligues suivies, « Tous les matchs 
   expect(r.tes.filter(g => !['nba', 'pl', 'll'].includes(g.lk) && !g.club), 'aucune ligue non suivie dans « Tes matchs »').toEqual([]);
   expect(r.tous, '« Tous les matchs » ne garde que les ligues non suivies').toContain('nhl');
   expect(r.tous.filter(k => ['nba', 'pl', 'll'].includes(k))).toEqual([]);
-  // dans chaque groupe (en direct, à venir, terminés), un match des Knicks passe avant les autres matchs NBA
-  for (const st of ['in', 'pre', 'post']) {
-    const g = r.tes.filter(x => x.state === st); const firstOther = g.findIndex(x => !x.club);
-    if (firstOther >= 0) expect(g.slice(firstOther).some(x => x.club), `groupe ${st} : match de club après ceux de sa ligue`).toBe(false);
+  // un seul bloc, sans sous-titres (en direct, à venir, terminés), dans l'ordre des favoris :
+  // le match des Knicks avant les autres matchs NBA, puis la NBA, puis la Premier League et la Liga ; à rang égal, le plus tôt d'abord
+  expect(r.labels, 'aucun sous-titre dans « Tes matchs »').toBe(0);
+  const rank = x => x.club ? 0.5 : fav.indexOf('L:' + x.lk);
+  for (let i = 1; i < r.tes.length; i++) {
+    const a = r.tes[i - 1], b = r.tes[i];
+    expect(rank(a) <= rank(b), `ordre des favoris : ${a.lk} puis ${b.lk}`).toBe(true);
+    if (rank(a) === rank(b)) expect(a.date <= b.date, 'à rang égal, le match le plus tôt d\'abord').toBe(true);
   }
+  expect(r.tes[0].club, 'le match des Knicks ouvre la liste').toBe(true);
 });

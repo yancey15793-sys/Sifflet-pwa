@@ -35,11 +35,11 @@ for (const width of [320, 390]) {
       // clubs suivis seulement : toutes les ligues sont dans « Tous les matchs » (les ligues suivies vont dans « Tes matchs »)
       await boot(page, { store: { onboarded: true, fav: FAVS.filter(x => x[0] === 'C') } });
       await homeReady(page);
-      // chaque compétition de « Tous les matchs » est ouverte tour à tour (une seule à la fois)
+      // chaque compétition de « Tous les matchs » est ouverte tour à tour, seule
       const r = await page.evaluate(check => {
         const f = new Function('return (' + check + ')')(); const all = { rows: 0, over: [], split: [], wide: 0 };
         const keys = [...document.querySelectorAll('#v-home [data-act="acc"]')].map(b => b.dataset.k);
-        for (const k of keys) { UI.open = k; renderHome(); const x = f(); all.rows += x.rows; all.over.push(...x.over); all.split.push(...x.split); all.wide = Math.max(all.wide, document.scrollingElement.scrollWidth); }
+        for (const k of keys) { UI.open = { [k]: true }; renderHome(); const x = f(); all.rows += x.rows; all.over.push(...x.over); all.split.push(...x.split); all.wide = Math.max(all.wide, document.scrollingElement.scrollWidth); }
         return Object.assign(all, { leagues: keys.length });
       }, rowCheck.toString());
       expect(r.leagues).toBeGreaterThan(2);
