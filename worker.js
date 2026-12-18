@@ -6,7 +6,7 @@
    - Cache Cloudflare : flux 5 min, clubs ESPN 24 h, articles 1 h. Rien n'est enregistré. */
 
 const ORIGINS = ['https://yancey15793-sys.github.io'];
-const SITES = ['lequipe.fr', 'bfmtv.com', 'bbci.co.uk', 'bbc.co.uk', 'bbc.com', 'theguardian.com', 'basketusa.com', 'basketsession.com', 'espn.com'];
+const SITES = ['lequipe.fr', 'bfmtv.com', 'bbci.co.uk', 'bbc.co.uk', 'bbc.com', 'theguardian.com', 'basketusa.com', 'basketsession.com', 'footmercato.net', 'nytimes.com', 'espn.com'];
 const UA = 'Mozilla/5.0 (compatible; FanSight/0.3; lecteur RSS)';
 const MAX_URL = 2048;
 

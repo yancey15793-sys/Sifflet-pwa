@@ -52,6 +52,9 @@ await t('article BBC (cache 1 h)', req('https://www.bbc.com/sport/football/artic
   last().init.cf?.cacheTtlByStatus?.['200-299'] !== 3600 ? 'cache de 1 h non demandé' : '');
 await t('flux Basket Session accepté', req('https://www.basketsession.com/feed/'), 200, async r =>
   !(await r.text()).includes('<rss') ? 'flux non transmis' : '');
+await t('flux Foot Mercato accepté', req('https://www.footmercato.net/flux-rss'), 200);
+await t('flux The Athletic accepté', req('https://www.nytimes.com/athletic/rss/nba/'), 200);
+await t('faux domaine refusé (nytimes.com.evil.io)', req('https://nytimes.com.evil.io/athletic/rss/nba/'), 403);
 await t('sous-domaine accepté (feeds.bbci.co.uk)', req('https://feeds.bbci.co.uk/sport/football/rss.xml'), 200);
 await t('page de test sur localhost', req('https://www.theguardian.com/football/rss', { origin: 'http://localhost:8767' }), 200);
 await t('erreur du site transmise (404)', req('https://www.espn.com/absent'), 404);
