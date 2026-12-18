@@ -1415,11 +1415,11 @@ function newsMeta(n, opts = {}) {
   return `<div class="nmeta">${unread ? '<span class="dot" style="color:#fff" aria-label="Non lu"></span>' : ''}${opts.label ? `<span class="src">${esc(opts.label)}</span><span>·</span>` : ''}${ty ? `<span class="ty">${svg(ty)}${ty}</span>` : `<span class="src">${esc(n.src)}</span>`}${opts.suivi ? '<span class="suivi">Suivi</span>' : ''}<span class="tm">${newsTime(n.date)}</span></div>`;
 }
 function heroN(n, label) { return `<button class="hero ${S.read[n.id] ? 'read' : 'unread'}" data-act="read" data-id="${n.id}"><img class="im" src="${esc(n.img)}" alt="" loading="lazy" onerror="this.style.display='none'"><div style="margin-top:14px">${newsMeta(n, { label })}</div><span class="tt">${esc(n.title)}</span><span style="display:block;margin-top:8px;font-size:12px;color:var(--mu)">${esc(n.src)}</span></button>`; }
-function rowN(n, { label, withLogo, suivi } = {}) {
+function rowN(n, { label, withLogo, suivi, th } = {}) {
   const k = withLogo ? clubOfNews(n) : null; const T = k && TEAMS[k];
-  const thumb = n.img && withLogo === 'thumb';
+  const thumb = n.img && (withLogo === 'thumb' || th);
   const lg = withLogo ? (T ? logo(T.logo, T.abbr) : logo('', n.src.replace(/^the /i, '').replace(/[^A-Za-zÀ-ÿ ]/g, '').split(' ').map(w => w[0]).join('').slice(0, 3))) : '';
-  return `<button class="nrow ${withLogo ? 'wl' : ''} ${thumb ? 'th' : ''} ${S.read[n.id] ? 'read' : 'unread'}" data-act="read" data-id="${n.id}">${lg}<div style="min-width:0;display:flex;flex-direction:column">${newsMeta(n, { label, suivi: suivi && !!k })}<span class="tt">${esc(n.title)}</span><span style="margin-top:4px;font-size:12px;color:var(--mu)">${esc(n.src)}</span></div>${thumb ? `<img class="thumb" src="${esc(n.img)}" alt="" loading="lazy" onerror="this.remove()">` : ''}</button>`;
+  return `<button class="nrow ${withLogo ? 'wl' : ''} ${thumb ? 'th' : ''} ${S.read[n.id] ? 'read' : 'unread'}" data-act="read" data-id="${n.id}">${lg}<div style="min-width:0;display:flex;flex-direction:column">${newsMeta(n, { label, suivi: suivi && !!k })}<span class="tt">${esc(n.title)}</span><span style="margin-top:4px;font-size:12px;color:var(--mu)">${esc(n.src)}</span></div>${thumb ? `<img class="thumb" src="${esc(n.img)}" alt="" loading="lazy" onerror="this.parentNode.classList.remove('th');this.remove()">` : ''}</button>`;
 }
 function newsBlock(kind, k) {
   const X = kind === 'club' ? TEAMS[k] : LEAGUES[k]; const all = newsFor(kind, k);
@@ -1428,7 +1428,7 @@ function newsBlock(kind, k) {
   const un = all.filter(n => !S.read[n.id]).length;
   const first = list[0]; const rest = list.slice(1);
   return `<section class="nblock" aria-label="${esc(X.name)}"><div class="nhead">${logo(X.logo, X.abbr)}<div style="flex:1;min-width:0"><h2>${esc(X.name)}</h2><small>${un ? un + (un > 1 ? ' non lues' : ' non lue') : 'À jour'}</small></div><button class="ib" data-act="filter" data-kind="${kind}" data-k="${k}" aria-label="Page de ${esc(X.name)}" style="width:36px;height:36px">${svg('chev')}</button></div>
-  ${first.img ? heroN(first, kind === 'league' ? (clubOfNews(first) ? TEAMS[clubOfNews(first)].name : null) : null) : rowN(first)}${rest.map(n => rowN(n, { label: kind === 'league' && clubOfNews(n) ? TEAMS[clubOfNews(n)].name : null })).join('')}
+  ${first.img ? heroN(first, kind === 'league' ? (clubOfNews(first) ? TEAMS[clubOfNews(first)].name : null) : null) : rowN(first)}${rest.map(n => rowN(n, { label: kind === 'league' && clubOfNews(n) ? TEAMS[clubOfNews(n)].name : null, th: true })).join('')}
   ${all.length > 4 ? `<button class="more" data-act="expand" data-k="${kind + k}"><span>${ex ? 'Réduire' : (kind === 'club' ? 'Toute l’actu : ' : 'Toute l’actu : ') + esc(X.name)}</span><svg class="chev" viewBox="0 0 24 24">${ex ? I.up : I.chev}</svg></button>` : ''}</section>`;
 }
 function renderNews() {
