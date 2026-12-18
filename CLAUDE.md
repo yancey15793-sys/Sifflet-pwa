@@ -58,6 +58,7 @@ App mobile de scores en direct et d'actualités sportives, multisport, dans l'es
 - **Typographie :** Anton (inspirée de l'affiche GAMEDAY) pour les titres d'affiche et les scores. Jamais pour les titres d'articles, qui sont en Newsreader.
 - **Accueil :** une seule page qui réunit l'ancien Accueil et les anciens Résultats. L'onglet Résultats est remplacé par Actus.
 - **« Tes matchs » (validé le 18 décembre 2026) :** les matchs des clubs suivis et tous ceux des ligues suivies, rangés en direct, à venir et terminés, dans l'ordre des favoris ; un match de club passe juste avant ceux de sa ligue (`followed`, `favRank` dans `renderHome`). « Tous les matchs » (« Au-delà de tes suivis ») ne garde que les ligues non suivies et disparaît quand il n'y en a aucune. Avant, « Tes matchs » ne montrait que les clubs suivis.
+- **Mon espace, alertes et préférences (validé le 18 décembre 2026) :** la section Alertes porte un badge « Bientôt » ; ses six interrupteurs sont grisés et inactifs (`disabled`), et les choix déjà faits restent dans `S.alerts` pour les vraies notifications (recommandation 5). « Format de l'heure » est un choix 24 h (par défaut) ou 12 h (`S.h12`), appliqué par `fmtT()` à toutes les heures de l'app, y compris la date du lecteur et la ligne « Nuit calme ». La ligne « Langue » est retirée (l'app n'existe qu'en français) ; « Fuseau horaire » reste une simple info.
 - **Actus :** trois onglets.
   - **Pour toi :** un bloc par club, dans l'ordre choisi par l'utilisateur.
   - **Récents :** tout, par ordre chronologique.
@@ -127,6 +128,7 @@ Le fichier unique est assemblé à partir de quatre blocs JS, dans cet ordre.
   - `fav[]` : l'ordre libre des favoris, avec des ids `C:liv` ou `L:nba`. C'est la source de vérité, et seul `setFav()` la modifie ;
   - `clubs[]` et `leagues[]` : déduits de `fav` dans le même ordre relatif, pour le code qui a besoin de séparer clubs et ligues (Pour toi, Ligues, rapprochements). Au chargement, un ancien stockage sans `fav` est converti (clubs puis ligues) ;
   - `alerts{}` et `spoiler{clé:bool}`. Aucun score n'est masqué par défaut, quelle que soit la ligue (validé le 18 décembre 2026 ; avant, la NBA l'était). `spo0` note la remise à zéro unique du mode sans spoiler faite au premier lancement de cette version : ensuite, seuls les choix faits avec l'œil masquent des scores ;
+  - `h12` : heures au format 12 h (« 8:00 PM ») au lieu de 24 h ;
   - `read{idActu:ts}` ;
   - `off{idSource:bool}` (sources désactivées) ;
   - `lastVisit` et `briefRead`.
@@ -238,6 +240,7 @@ Les fichiers sources sont `src/shell.html`, `src/style.css`, `src/a_core.js`, `s
 - **Onglet Équipes :** en NFL, MLB et NHL, les libellés des statistiques restent ceux d'ESPN, en anglais, sauf ceux déjà traduits.
 - **Classement :** format variable selon la ligue. À contrôler en NHL et en MLB, où l'app affiche V, D et % au lieu des points.
 - **Adresses RSS :** celles de L'Équipe, de RMC Sport, de BBC Sport et du Guardian restent à confirmer dans Mon espace (point vert ou « Ne répond pas »).
+- **Lignes de match à 320 px (relevé le 18 décembre 2026, pas encore corrigé) :** un nom long (« Blackhawks », « Timberwolves ») passe sur le bilan à sa droite, en NBA et en NHL avant le match. Défaut antérieur, indépendant du format de l'heure ; les tests vérifient les noms coupés, pas ce chevauchement.
 - **Marque :** vérifier FANSIGHT auprès de l'INPI et de l'EUIPO avant tout lancement public.
 
 ### Recommandations, par ordre de priorité
@@ -256,7 +259,7 @@ Tout est dans `tests/` (hors de la racine, pour que Cloudflare n'y installe rien
 
 - **Vérifications de base (`static.mjs`, sans dépendance) :** `node --check` de chaque bloc `<script>` d'`index.html` (erreur ramenée à la ligne du fichier), de `sw.js` et de `worker.js`, équilibre des balises, manifeste, icônes à la racine, liens d'`index.html`, fichiers de `EXTRA_FILES` de `sw.js`, `OWN_PROXY`, clés de stockage en `sifflet.`, aucun emoji, `wrangler.toml`.
 - **Worker (`worker.test.mjs`) :** 21 vérifications des règles du proxy, avec un faux réseau (sites, origines, méthodes, redirections, durées de cache, en-têtes transmis).
-- **App dans Chromium (`e2e/*.spec.js`, Playwright 1.63, écran d'iPhone de 390 px, fuseau de la Guadeloupe, français) :** démarrage et splash, premiers pas et ordre du bac, « Tes matchs » avec les ligues suivies (`tes-matchs.spec.js`), scores visibles par défaut et œil sans spoiler (`scores.spec.js`), pages club et ligue, centre de match, hors ligne, barre « Nouvelle version disponible », service worker (coque et ouverture hors ligne), mise en page à 320 et 390 px (aucun débordement, aucun nom coupé au milieu d'un mot, y compris avec les 12 noms ESPN les plus longs) et iPad à 1 024 px.
+- **App dans Chromium (`e2e/*.spec.js`, Playwright 1.63, écran d'iPhone de 390 px, fuseau de la Guadeloupe, français) :** démarrage et splash, premiers pas et ordre du bac, « Tes matchs » avec les ligues suivies (`tes-matchs.spec.js`), scores visibles par défaut et œil sans spoiler (`scores.spec.js`), alertes « Bientôt » et format de l'heure (`preferences.spec.js`), pages club et ligue, centre de match, hors ligne, barre « Nouvelle version disponible », service worker (coque et ouverture hors ligne), mise en page à 320 et 390 px (aucun débordement, aucun nom coupé au milieu d'un mot, y compris avec les 12 noms ESPN les plus longs) et iPad à 1 024 px.
   - **Données figées :** chaque réponse réseau (ESPN, Worker, polices) vient de `tests/fixtures/net`, et l'horloge est arrêtée à l'heure de l'enregistrement (`fixtures/meta.json`). Les tests ne dépendent donc ni du réseau ni du jour. Une adresse absente des données figées est coupée et signalée dans le rapport.
   - **Réenregistrer** (après un changement qui appelle de nouvelles adresses) : `npm run fixtures`, puis relire et envoyer `tests/fixtures`. Pour compléter sans tout effacer : `FS_RECORD=1 npx playwright test e2e/pages.spec.js`.
   - **En-tête du centre de match :** vérifié à 320 et 390 px sur deux vrais matchs (NBA et NFL), puis sur le pire cas (« Diamondbacks » contre « Timberwolves », 208-209). Le défaut trouvé par ces tests le 17 décembre 2026 (scores sur les logos à 320 px) est corrigé depuis le 18 décembre 2026.
