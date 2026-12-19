@@ -1,6 +1,6 @@
 # FANSIGHT — Design system v2 (DESIGN.md)
 
-Ce design system reprend les principes de Nike en version sombre : la photo porte l'écran, le blanc porte l'information, et une surface grise sert de scène. Il n'y a ni ombre ni décor. Toute la couleur vient des photos ; le rouge et le citron sont des signaux, jamais un décor.
+Ce design system reprend les principes de Nike en version sombre : la photo porte l'écran, le blanc porte l'information, et une surface grise sert de scène. Il n'y a ni ombre ni décor, à une exception près : le Liquid Glass des surfaces fixes (voir plus bas). Toute la couleur vient des photos ; le rouge et le citron sont des signaux, jamais un décor.
 
 **Exceptions :** la couleur des clubs et des ligues est permise à deux endroits seulement : en fond des tuiles (rail de l'accueil, grille Équipes) et dans l'en-tête des pages club et ligue (champs `col` et `pc` du catalogue). Partout ailleurs, la règle reste la même.
 
@@ -46,12 +46,14 @@ Un nom de club ou de ligue n'est jamais coupé par « … », ni au milieu d'un 
 ## Formes et espacement
 
 - **Rayons :**
-  - 0 pour les affiches, les photos, les sections et les lignes ;
+  - 0 pour les affiches, les sections et les lignes ;
+  - 14 px pour les photos des actus en grand et le héros de Découvrir, 10 px pour les vignettes des actus en ligne (depuis le 19 décembre 2026 ; avant, 0) ;
   - 18 px pour les sigles carrés et les grands logos (64 px) ;
   - 24 px pour les champs, encarts et feuilles ;
+  - 28 px pour la capsule de la barre du bas ;
   - 30 px pour toutes les pilules (boutons et filtres) ;
   - rond pour les boutons icône et les points.
-- **Profondeur :** aucune ombre portée. La profondeur vient du filet de 1 px et des photos.
+- **Profondeur :** aucune ombre portée. La profondeur vient du filet de 1 px et des photos. Seule la capsule de verre de la barre du bas et la barre « Nouvelle version » ont une ombre douce, comme dans Carnet.
 - **Grille de 8 px :** 2, 4, 8, 12, 18, 24, 30, et 48 entre sections. Marges latérales de 20 px. Largeur de l'app plafonnée à 520 px.
 
 ## Composants
@@ -83,13 +85,15 @@ Un nom de club ou de ligue n'est jamais coupé par « … », ni au milieu d'un 
 - **Accordéon des compétitions :** une seule ouverte à la fois. Chaque compétition affiche son logo, son nom et son nombre de matchs, en précisant combien sont en direct.
 - **Mode sans spoiler :** le score est remplacé par « Score masqué » et une pilule « Révéler ». La ligne de métadonnées affiche « SANS SPOILER » avec un œil barré.
 - **Onglets texte (Actus) :** 17 px en 600, gris ; actif en blanc avec un soulignement citron de 2 px. Un point blanc signale les non-lues.
-- **Actu en grand :** photo en 16:9, puis métadonnées (point non lu, type en capitales avec icône, heure), titre 21 px, source.
-- **Actu en ligne :** titre 16 px (en 600 si non lue, 500 en Pierre si lue), avec en option un logo de 30 px et une vignette carrée de 96 px.
+- **Actu en grand :** photo en 16:9 (rayon 14), puis métadonnées (point non lu, type en capitales avec icône, heure), titre 21 px, source. C'est la première carte de chaque section (le plus récent), dans Actus comme dans Découvrir.
+- **Actu en ligne :** comme la vue Liste de Carnet. Titre 16 px (en 600 si non lue, 500 en Pierre si lue), avec en option un logo de 30 px et une vignette carrée de 120 px (rayon 10) à droite (104 px dans Carnet). Sous 360 px de large, une carte avec logo et vignette masque le logo. La colonne « Dernières actus » de l'accueil sur grand écran garde des vignettes de 84 px.
+- **Titres d'actus :** trois lignes au plus partout (grande carte et ligne), puis « … », avec des retours à la ligne équilibrés (`text-wrap: pretty`). Cette règle ne vaut que pour les titres d'articles : un nom de club ou de ligue n'est jamais coupé.
 - **Types d'actu :** Blessure (croix), Résultat (barres), Composition (cercle quadrillé), Transfert (flèches), Officiel (coche). Icônes de 12 px.
 - **Affiche (À la une) :** 440 px de haut, photo avec un dégradé vers le noir à 90 %. Surtitre, titre Anton de 72 px (« EN DIRECT. », « JOUR DE MATCH. », « GAME NIGHT. »), une ligne de contexte et la pilule blanche.
-- **Héros Découvrir :** 520 px de haut, titre Anton de 44 px. « Couvert par N médias » quand l'histoire est reprise par plusieurs sources.
+- **Héros Découvrir :** 520 px de haut, 20 px de marge de chaque côté, rayon 14, titre Anton de 44 px. « Couvert par N médias » quand l'histoire est reprise par plusieurs sources.
 - **Interrupteur :** 48 × 28 px. Éteint : fond Surface haute, bouton gris. Allumé : fond blanc, bouton `#111`.
-- **Navigation :** 4 entrées (Accueil, Actus, Découvrir, Mon espace) avec des icônes au trait de 1,8. Active : texte blanc et icône citron.
+- **Navigation :** 4 entrées (Accueil, Actus, Découvrir, Mon espace) avec des icônes au trait de 1,8. Active : texte blanc et icône citron, sur une lentille de verre (blanc à 12 %) qui glisse d'un onglet à l'autre avec un léger rebond. La barre est une capsule de verre flottante : rayon 28, à 12 px des bords, 440 px de large au plus. Sur grand écran, capsule verticale de 72 px à gauche, à la hauteur de ses quatre entrées.
+- **Liquid Glass (depuis le 19 décembre 2026, repris de Carnet) :** voile sombre, flou (14 à 24 px) avec saturation, reflet en dégradé sur le pourtour et ombres internes. Voile : fond à 60 % pour la capsule, à 72 % pour les en-têtes, Surface à 78 % pour les feuilles et la barre « Nouvelle version ». Surfaces : en-têtes fixes, barre du bas, barre « Nouvelle version », feuilles, barre et boutons ronds du lecteur, boutons ronds des pages club et ligue. Jamais sur les cartes d'articles ni sur les lignes. Pas de halo coloré. Sur iPhone et iPad, flou et reflets seulement (Safari n'accepte pas la réfraction des bords). Avec « Réduire la transparence », les voiles redeviennent pleins.
 - **Premiers pas :**
   - Intro : mosaïque de logos de 64 px (rayon 18) dans un encart Surface (rayon 24), titre Anton de 38 px centré, pilule blanche « Commencer » et lien gris « Plus tard ».
   - En-tête des étapes : bouton retour rond, barre de progression en deux segments de 44 × 3 px (citron quand l'étape est atteinte, Surface haute sinon), « Passer » à droite. Titre Anton de 34 px en capitales.
@@ -106,7 +110,7 @@ Un nom de club ou de ligue n'est jamais coupé par « … », ni au milieu d'un 
   - Effectif : numéro en Anton 18 px gris, nom en 15 px 600, âge en légende.
   - Aperçu du club : chiffres de la saison sur une grille de 3 colonnes (valeur en Anton 24 px, libellé en 12 px gris, filets entre les rangées). Historique et fiche en lignes `84px | 1fr | auto` (saison ou intitulé en gris, valeur en 600).
   - Calendrier de ligue : en-tête de journée collant sous les onglets, titre en 17 px 600, dates en 12 px gris, badge citron « PROCHAINE » (22 px de haut) sur la journée qui arrive. Sous-titres de jour en surtitre, puis les lignes de match complètes (buteurs, meilleurs marqueurs, bilans). Pendant un chargement, un petit indicateur rotatif s'affiche en haut ou en bas.
-- **En-têtes fixes :** fond plein `#090a0c`, sans transparence ni flou. Un filet doux apparaît dessous au défilement. En mode compact : barre de titre de 52 px, titre de vue en Anton 22 px, boutons icône de 36 px, tuiles du rail de 36 px (rayon 11) sans nom, barre des jours de 48 px. Les transitions durent 0,22 s.
+- **En-têtes fixes :** plaque de Liquid Glass (fond `#090a0c` à 72 %, flou de 20 px), le contenu passe dessous, flouté. Avant le 19 décembre 2026 : fond plein, sans transparence ni flou. Un filet doux apparaît dessous au défilement. En mode compact : barre de titre de 52 px, titre de vue en Anton 22 px, boutons icône de 36 px, tuiles du rail de 36 px (rayon 11) sans nom, barre des jours de 48 px. Les transitions durent 0,22 s.
 - **Barre de page (club, ligue) :** 56 px plus la zone de la barre d'état, sur la couleur de l'en-tête. Le nom en Anton 20 px apparaît en fondu au défilement.
 - **Journées d'une ligue :** chaque journée est un bloc Surface (rayon 24, marges internes de 16 px, 14 px entre deux blocs). L'en-tête du bloc reste collé sous les onglets. La prochaine journée a un contour blanc de 1 px à 45 % et le badge citron « PROCHAINE ».
 - **Grand écran (768 px et plus) :** navigation verticale de 96 px à gauche, avec un filet à droite, et des entrées de 76 px de haut. L'Accueil est sur deux colonnes (`1fr | 340px`), la colonne d'actus étant séparée par un filet doux et collée sous l'en-tête. Les autres vues font 760 px de large.
