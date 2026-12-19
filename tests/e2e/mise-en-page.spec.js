@@ -136,7 +136,7 @@ test.describe('iPad', () => {
     await homeReady(page);
     const nav = await page.locator('#nav').boundingBox();
     expect(nav.height).toBeGreaterThan(nav.width); // verticale
-    expect(nav.x).toBeLessThan(10);
+    expect(nav.x).toBeLessThan(20); // capsule de verre à 12 px du bord (depuis le 19 décembre 2026)
     await expect(page.locator('#v-home .hside')).toBeVisible();
     expect(await page.evaluate(() => document.scrollingElement.scrollWidth)).toBeLessThanOrEqual(1024);
   });
